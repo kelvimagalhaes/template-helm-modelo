@@ -1,0 +1,37 @@
+trigger: none
+
+stages:
+- stage: deploy_projeto
+  displayName: Deploy
+  jobs:
+  - deployment: Deploy_PROJETO
+    displayName: Deploy PROD
+    dependsOn: []
+    variables:
+    - group: LIBRARY
+    pool: Container-Cluster04
+    environment: 'ENVIRONMENT'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: self 
+          - task: Bash@3
+            inputs:
+              targetType: 'inline'
+              script: |
+                # sudo comando linux 
+  
+            displayName: 'Deploy do PROJETO de acordo com Values'        
+          - task: HelmDeploy@0
+            inputs:
+              connectionType: 'Kubernetes Service Connection'
+              kubernetesServiceConnection: 'Cluster-Kubernetes-Inovvati'
+              namespace: 'nome-namespace'
+              command: 'upgrade'
+              chartType: 'FilePath'
+              chartPath: './charts'
+              releaseName: 'nome-release'
+              valueFile: './charts/values.yaml'
+              arguments: '--install --create-namespace'
+            displayName: 'Deploy Projeto'

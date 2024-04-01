@@ -1,0 +1,135 @@
+##################################################
+#           Valores para o deployment            #
+##################################################
+
+deployment:
+  enable: true
+  name: nome-projeto
+  labels:
+    app: nome-projeto
+  mathLabels:
+    app: nome-projeto
+  template:
+    metadata:
+      labels:
+        app: nome-projeto
+  replicas: 1
+  containers:
+    name: nome-container
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "500m"
+        memory: "1Gi"
+  image: nome-imagem
+  ports:
+    containerPort: 3000
+  envs: 
+    enable: true
+    env:
+      - key: chave
+        value: valor
+  volumes:
+    - name: nome-pvc
+      enable: true
+      type: configMap
+      configMapName: nome-configmap
+    - name: nfs-volume
+      enable: false
+      type: nfs
+      server: nfs.example.com
+      path: /path/to/nfs
+    - name: my-secret
+      enable: false
+      type: secret
+      secretName: my-secret
+    - name: hostpath-volume
+      enable: false
+      type: hostPath
+      path: /path/on/host
+  volumeMounts:
+    enable: true
+    mount:
+      - name: nome-pvc
+        mountPath: /caminho-montagem
+        readOnly: true
+
+##################################################
+#           Valores para o service               #
+##################################################
+
+service:
+  name: nome-projeto
+  enable: true
+  app: nome-projeto
+  protocol: TCP
+  port: 3000
+  targetPort: 3000
+
+##################################################
+#            Valores para o ingress              #
+##################################################
+
+ingress:
+  ingressClassName: nginx
+  name: projeto-ingress
+  enable: true
+  rules:
+    - host: 
+      name: dominio.inovvati.corp
+      path: /
+      pathType:
+        name: Prefix
+        service:
+          name: projeto
+          port: 3000
+    - host: 
+      name: dominio.psg.corp
+      path: /
+      pathType:
+        name: Prefix
+        service:
+          name: projeto
+          port: 3000
+
+##################################################
+#              Valores para o PVC                #
+##################################################
+
+pvcs:
+  enable: true
+  pvc:
+    - name: nome-pvc
+      accessMode: ReadWriteOnce
+      storageSize: 200Mi
+      storageClassName: longhorn
+
+##################################################
+#          Valores para a secrets                #
+##################################################  
+
+secrets:
+  enable: false
+  secret:
+    - name: my-secret
+      type: Opaque
+      data:
+        value: valor
+        key: key
+
+##################################################
+#          Valores para os ConfigMaps            #
+##################################################
+
+configMaps:
+  enable: true
+  name: nome-configmap
+  items:
+    - name: nome-arquivo.conf
+      value: |
+        # Configuracao em texto
+    - name: nome-arquivo.conf
+      value: |
+        # Configuracao em texto

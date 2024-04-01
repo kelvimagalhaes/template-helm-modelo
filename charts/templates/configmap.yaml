@@ -1,0 +1,11 @@
+{{- if .Values.configMaps.enable }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.configMaps.name }}
+data:
+{{- range .Values.configMaps.items }}
+  {{ .name }}: |-
+{{ .value | indent 4 }}
+{{- end }}
+{{- end }}

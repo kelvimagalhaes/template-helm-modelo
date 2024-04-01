@@ -1,0 +1,69 @@
+{{- if .Values.deployment.enable }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.name }}
+  labels:
+    app: {{ .Values.deployment.labels.app }}
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.deployment.mathLabels.app }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.deployment.template.metadata.labels.app }}
+    spec:
+      containers:
+      - name: {{ .Values.deployment.containers.name }}
+        image: {{ .Values.deployment.image }}
+        ports:
+        - containerPort: {{ .Values.deployment.ports.containerPort }}
+        env:
+        {{- if .Values.deployment.envs.enable }}
+        {{- range .Values.deployment.envs.env }}
+        - name: {{ .key }}
+          value: {{ .value | quote }}
+        {{- end }}
+        {{- end }}
+        resources:
+          requests:
+            cpu: "{{ .Values.deployment.containers.resources.requests.cpu }}"
+            memory: "{{ .Values.deployment.containers.resources.requests.memory }}"
+          limits:
+            cpu: "{{ .Values.deployment.containers.resources.limits.cpu }}"
+            memory: "{{ .Values.deployment.containers.resources.limits.memory }}"
+        {{- if .Values.deployment.volumeMounts.enable }}
+        volumeMounts:
+        {{- range .Values.deployment.volumeMounts.mount }}
+          - name: {{ .name }}
+            mountPath: {{ .mountPath }}
+            readOnly: {{ .readOnly }}
+{{- end }}
+{{- end }}
+      volumes:
+{{- range $volume := .Values.deployment.volumes }}
+{{- if $volume.enable }}
+{{- $volumeType := $volume.type }}
+          - name: {{ $volume.name }}
+{{- if eq $volumeType "configMap" }}
+            configMap:
+              name: {{ $volume.configMapName }}
+{{- end }}
+{{- if eq $volumeType "nfs" }}
+            nfs:
+              server: {{ $volume.server }}
+              path: {{ $volume.path }}
+{{- end }}
+{{- if eq $volumeType "secret" }}
+            secret:
+              secretName: {{ $volume.secretName }}
+{{- end }}
+{{- if eq $volumeType "hostPath" }}
+            hostPath:
+              path: {{ $volume.path }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
