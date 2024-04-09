@@ -14,7 +14,10 @@ stages:
     displayName: Create Tag Job
     pool: Docker-Farm-Build-Linux
     steps:
-    - checkout: self 
+    - checkout: self  
+      fetchDepth: 1
+      submodules: true
+      persistCredentials: true
     - script: |
         git tag ${{ parameters.VERSION_HELM }}
         git push --tags
