@@ -9,6 +9,6 @@ stages:
     pool: Container-Cluster04
     steps:
     - script: |
-        git tag RELEASE.$(resources.pipeline.build.runName)
+        git tag RELEASE.$(Build.SourceVersion)
         git push --tags
       displayName: 'Create and push tag'
