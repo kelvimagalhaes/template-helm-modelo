@@ -1,0 +1,23 @@
+{{ if .Values.pvs.enable }}
+{{ range .Values.pvs.pv }}
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ .name }}
+  labels:
+    {{- range $key, $value := .labels }}
+    {{ $key }}: {{ $value | quote }}
+    {{- end }}
+spec:
+  capacity:
+    storage: {{ .storage }}
+  accessModes:
+    - {{ .accessMode }}
+  storageClassName: {{ .storageClassName }}
+  hostPath:
+    path: {{ .path }}
+  claimRef:
+    name: {{ .claimRef.name }}
+    namespace: {{ .claimRef.namespace }}
+{{ end }}
+{{ end }}

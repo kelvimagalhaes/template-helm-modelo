@@ -2,114 +2,124 @@
 #           Valores para o deployment            #
 ##################################################
 
+aplicacao:
+  name: collaborator-area-hom-front
+
 deployment:
   enable: true
-  name: nome-projeto
-  labels:
-    app: nome-projeto
-  mathLabels:
-    app: nome-projeto
-  template:
-    metadata:
-      labels:
-        app: nome-projeto
-  replicas: 1
+  replicas: $(REPLICAS_COLLABORATOR_AREA_BACK)
   containers:
-    name: nome-container
-    resources:
-      requests:
-        cpu: "100m"
-        memory: "128Mi"
-      limits:
-        cpu: "500m"
-        memory: "1Gi"
-  image: nome-imagem
-  ports:
-    containerPort: 3000
-  envs: 
-    enable: true
-    env:
-      - key: chave
-        value: valor
+    - name: collaborator-area-hom-front
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "128Mi"
+        limits:
+          cpu: "500m"
+          memory: "1Gi"
+      image:
+        name: harbor.inovvati.com.br/collaborator-area/front
+        tag: latest
+      ports:
+        containerPort: 3003
+      envs: 
+        enable: false
+        env:
+          - key: ""
+            value: ""
+      imagePullSecrets:
+        enable: true
+        secrets:
+          - name: registry-inovvati 
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: collaborator-pvc
+            mountPath: "$(UPLOAD_PATH)"
+            readOnly: false
   volumes:
-    - name: nome-pvc
-      enable: true
+    - name: nome-collaborator-pvc
+      enable: false
       type: configMap
       configMapName: nome-configmap
-    - name: nfs-volume
+    - name: colaborattor-nfs-volume
       enable: false
       type: nfs
-      server: nfs.example.com
-      path: /path/to/nfs
+      server: nfs.inovvati.corp
+      path: /path
     - name: my-secret
       enable: false
       type: secret
       secretName: my-secret
-    - name: hostpath-volume
+    - name: collaborator-pvc
       enable: false
       type: hostPath
-      path: /path/on/host
-  volumeMounts:
-    enable: true
-    mount:
-      - name: nome-pvc
-        mountPath: /caminho-montagem
-        readOnly: true
+      path: "$(VOLUME_FOLDER_PATH)"
 
 ##################################################
 #           Valores para o service               #
 ##################################################
-
-service:
-  name: nome-projeto
-  enable: true
-  app: nome-projeto
-  protocol: TCP
-  port: 3000
-  targetPort: 3000
+services:
+  enable: false
+  service:
+    - name: collaborator-area-hom-front
+      selector:
+        app: collaborator-area-hom-front
+      ports:
+        protocol: TCP
+        port: 3003
+        targetPort: 3003
 
 ##################################################
 #            Valores para o ingress              #
 ##################################################
-
 ingress:
   ingressClassName: nginx
-  name: projeto-ingress
-  enable: true
+  enable: false
   rules:
     - host: 
-      name: dominio.inovvati.corp
+      name: inovvati.corp
       path: /
       pathType:
         name: Prefix
         service:
-          name: projeto
-          port: 3000
-    - host: 
-      name: dominio.psg.corp
-      path: /
-      pathType:
-        name: Prefix
-        service:
-          name: projeto
-          port: 3000
+          name: collaborator-area-hom-front
+          port: 3003
+
+##################################################
+#              Valores para o PV                 #
+##################################################
+pvs:
+  enable: false
+  pv:
+    - name: collaborator-pv
+      storage: 1Gi
+      accessMode: ReadWriteOnce
+      storageSize: 1Gi
+      storageClassName: manual
+      path: "$(VOLUME_FOLDER_PATH)"
+      labels:
+        app: collaborator-backend
+      claimRef:
+        name: collaborator-pvc
+        namespace: homologacao
 
 ##################################################
 #              Valores para o PVC                #
 ##################################################
-
 pvcs:
-  enable: true
+  enable: false
   pvc:
-    - name: nome-pvc
+    - name: collaborator-pvc
       accessMode: ReadWriteOnce
-      storageSize: 200Mi
-      storageClassName: longhorn
+      storageSize: 1Gi
+      storageClassName: manual
+      labels:
+        app: collaborator-backend
 
 ##################################################
 #          Valores para a secrets                #
 ##################################################  
-
 secrets:
   enable: false
   secret:
@@ -122,14 +132,13 @@ secrets:
 ##################################################
 #          Valores para os ConfigMaps            #
 ##################################################
-
 configMaps:
-  enable: true
+  enable: false
   name: nome-configmap
   items:
     - name: nome-arquivo.conf
       value: |
         # Configuracao em texto
-    - name: nome-arquivo.conf
+    - name: nome-arquivo2.conf
       value: |
         # Configuracao em texto
