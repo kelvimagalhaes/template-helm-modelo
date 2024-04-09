@@ -1,14 +1,21 @@
 trigger: none
 
+parameters:
+- name: VERSION_HELM
+  displayName: Versão do Helm
+  type: string
+  default: ''
+
 stages:
 - stage: create_tag
   displayName: Create Tag
   jobs:
   - job: create_tag_job
     displayName: Create Tag Job
-    pool: Container-Cluster04
+    pool: Docker-Farm-Build-Linux
     steps:
     - script: |
-        git tag RELEASE.$(Build.SourceVersion)
+        git tag ${{ parameters.VERSION_HELM }}
         git push --tags
       displayName: 'Create and push tag'
+      
