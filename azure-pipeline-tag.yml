@@ -1,0 +1,14 @@
+trigger: none
+
+stages:
+- stage: create_tag
+  displayName: Create Tag
+  jobs:
+  - job: create_tag_job
+    displayName: Create Tag Job
+    pool: Container-Cluster04
+    steps:
+    - script: |
+        git tag RELEASE.$(resources.pipeline.build.runName)
+        git push --tags
+      displayName: 'Create and push tag'
