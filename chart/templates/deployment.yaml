@@ -29,9 +29,8 @@ spec:
             value: {{ .value | quote }}
             {{- end }}
             {{- if .secretKeyRef }}
-            secretKeyRef: 
-              name: {{ .secretKeyRef.name | quote }}
-              key: {{ .secretKeyRef.key | quote }}
+            name: {{ .name | quote }}
+            key: {{ .key | quote }}
             {{- end }}
 
           {{- end }}
