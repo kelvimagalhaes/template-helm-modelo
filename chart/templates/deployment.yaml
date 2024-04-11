@@ -27,12 +27,12 @@ spec:
           - name: {{ .key }}
             {{- if .value }}
             value: {{ .value | quote }}
-            {{- end-}}
+            {{- end }}
             {{- if .secretKeyRef }}
             secretKeyRef: 
               name: {{ .secretKeyRef.name | quote }}
               key: {{ .secretKeyRef.key | quote }}
-            {{- end-}}
+            {{- end }}
 
           {{- end }}
           {{- end }}
