@@ -25,14 +25,16 @@ spec:
           {{- if .envs.enable }}
           {{- range .envs.env }}
           - name: {{ .key }}
+            {{- if .value }}
             value: {{ .value | quote }}
-          {{- end }}
-          {{- end }}
-        {{- if .envFrom.enable }}
-        envFrom:
-          {{- range .envFrom.secretName }}
-          - secretRef:
-              name: {{ .name }}
+            {{- end }}
+            {{- if .secretKeyRef }}
+            valueFrom:
+              secretKeyRef:
+                name: {{ .name | quote }}
+                key: {{ .key | quote }}
+            {{- end }}
+
           {{- end }}
           {{- end }}
         resources:
