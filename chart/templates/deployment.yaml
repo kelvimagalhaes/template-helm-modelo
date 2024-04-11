@@ -28,6 +28,13 @@ spec:
             value: {{ .value | quote }}
           {{- end }}
           {{- end }}
+        {{- if .envFrom.enable }}
+        envFrom:
+          {{- range .envFrom.secretName }}
+          - secretRef:
+              name: {{ .name }}
+          {{- end }}
+          {{- end }}
         resources:
           requests:
             cpu: "{{ .resources.requests.cpu }}"
