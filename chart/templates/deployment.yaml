@@ -30,8 +30,8 @@ spec:
             {{- end-}}
             {{- if .secretKeyRef }}
             secretKeyRef: 
-              name: {{ .secretKeyRef.name }}
-              key: {{ .secretKeyRef.key }}
+              name: {{ .secretKeyRef.name | quote }}
+              key: {{ .secretKeyRef.key | quote }}
             {{- end-}}
 
           {{- end }}
