@@ -52,10 +52,10 @@ spec:
             readOnly: {{ .readOnly }}
           {{- end }}
           {{- end }}
-        {{- if .comando.enable }}
-        command: {{ .command }}
+        {{- if .command.enable }}
+        command: {{ .command.command }}
         restartPolicy: {{ .restartPolicy }}
-        {{- end}}
+        {{- end }}
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
