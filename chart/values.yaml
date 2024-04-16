@@ -27,6 +27,7 @@ deployment:
         env:
           - key: ""
             value: ""
+      restartPolicy: Always
       imagePullSecrets:
         enable: true
         secrets:

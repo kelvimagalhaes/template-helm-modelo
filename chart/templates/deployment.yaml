@@ -52,6 +52,7 @@ spec:
             readOnly: {{ .readOnly }}
           {{- end }}
           {{- end }}
+        restartPolicy: {{ .restartPolicy }}
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
