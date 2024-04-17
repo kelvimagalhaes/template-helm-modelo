@@ -14,7 +14,7 @@ spec:
       {{- range .Values.job.containers }}
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
-        command: {{ .command | quote }}
+        command: {{ .command }}
         ports:
           - containerPort: {{ .ports.containerPort }}
         restartPolicy: {{ .restartPolicy }}
