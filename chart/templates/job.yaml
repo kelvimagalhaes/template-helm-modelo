@@ -4,6 +4,7 @@ kind: Job
 metadata:
   name: {{ .Values.job.name }}
 spec:
+  backoffLimit: 1
   template:
     metadata:
       labels:
@@ -13,46 +14,46 @@ spec:
       {{- range .Values.job.containers }}
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
-        command: {{ .command }}
+        command: {{ .command | quote }}
         ports:
           - containerPort: {{ .ports.containerPort }}
         restartPolicy: {{ .restartPolicy }}
         {{- if .imagePullSecrets.enable }}
         imagePullSecrets:
-          {{- range .imagePullSecrets }}
+        {{- range .imagePullSecrets.secrets }}
           - name: {{ .name }}
         {{- end }}
         {{- end }}
         volumeMounts:
         {{- if .volumeMounts.enable }}
         {{- range .volumeMounts.volumes }}
-        - name: {{ .name }}
-          mountPath: {{ .mountPath }}
-          readOnly: {{ .readOnly }}
+          - name: {{ .name }}
+            mountPath: {{ .mountPath | quote }}
+            readOnly: {{ .readOnly }}
         {{- end }}
         {{- end }}
       {{- end }}
       volumes:
       {{- range .Values.job.volumes }}
       {{- if .enable }}
-      - name: {{ .name }}
-        {{- if eq .type "configMap" }}
-        configMap:
-          name: {{ .configMapName }}
-        {{- end }}
-        {{- if eq .type "nfs" }}
-        nfs:
-          server: {{ .server }}
-          path: {{ .path }}
-        {{- end }}
-        {{- if eq .type "secret" }}
-        secret:
-          secretName: {{ .secretName }}
-        {{- end }}
-        {{- if eq .type "hostPath" }}
-        hostPath:
-          path: {{ .path }}
-        {{- end }}
+        - name: {{ .name }}
+          {{- if eq .type "configMap" }}
+          configMap:
+            name: {{ .configMapName }}
+          {{- end }}
+          {{- if eq .type "nfs" }}
+          nfs:
+            server: {{ .server }}
+            path: {{ .path | quote }}
+          {{- end }}
+          {{- if eq .type "secret" }}
+          secret:
+            secretName: {{ .secretName }}
+          {{- end }}
+          {{- if eq .type "hostPath" }}
+          hostPath:
+            path: {{ .path | quote }}
+          {{- end }}
       {{- end }}
       {{- end }}
 {{- end }}
