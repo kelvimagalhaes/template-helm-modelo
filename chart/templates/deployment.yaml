@@ -15,6 +15,7 @@ spec:
       labels:
         app: {{ .Values.aplicacao.name }}
     spec:
+      restartPolicy: {{ .Values.deployment.restartPolicy}}
       containers:
       {{- range .Values.deployment.containers }}
       - name: {{ .name }}
@@ -54,7 +55,6 @@ spec:
         {{- if .command.enable }}
         command: {{ .command.command }}
         {{- end }}
-        restartPolicy: OnFailure
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
