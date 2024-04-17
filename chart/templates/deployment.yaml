@@ -54,7 +54,7 @@ spec:
         {{- if .command.enable }}
         command: {{ .command.command }}
         {{- end }}
-        restartPolicy: {{ .restartPolicy }}
+        restartPolicy: OnFailure
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
