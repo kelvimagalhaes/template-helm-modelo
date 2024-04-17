@@ -3,31 +3,38 @@
 ##################################################
 
 aplicacao:
-  name: collaborator-area-hom-front
+  name: nome_projeto
 
 deployment:
-  enable: true
+  enable: false
   replicas: $(REPLICAS_COLLABORATOR_AREA_BACK)
   containers:
-    - name: collaborator-area-hom-front
+    - name: nome_projeto
       resources:
         requests:
-          cpu: "100m"
-          memory: "128Mi"
+          cpu: "$(DEPLOYMENT_REQUEST_CPU)"
+          memory: "$(DEPLOYMENT_REQUEST_MEMORY)"
         limits:
-          cpu: "500m"
-          memory: "1Gi"
+          cpu: "$(DEPLOYMENT_LIMITS_CPU)"
+          memory: "$(DEPLOYMENT_LIMITS_MEMORY)"
       image:
-        name: harbor.inovvati.com.br/collaborator-area/front
-        tag: latest
+        name: "$(DEPLOYMENT_IMAGE_BACK)"
+        tag: "$(resources.pipeline.build.runName)"
       ports:
         containerPort: 3003
       envs: 
         enable: false
         env:
-          - key: ""
-            value: ""
-      restartPolicy: Always
+          - key: "TZ"
+            value: "America/Campo_Grande"
+      envFrom:
+        enable: false
+        secretName:
+          - name: nome_projeto
+      command:
+        enable: false
+        command: ["meu-comando"]
+      restartPolicy: Always      
       imagePullSecrets:
         enable: true
         secrets:
@@ -35,15 +42,15 @@ deployment:
       volumeMounts:
         enable: false
         volumes:
-          - name: collaborator-pvc
+          - name: nome-pvc
             mountPath: "$(UPLOAD_PATH)"
             readOnly: false
   volumes:
-    - name: nome-collaborator-pvc
+    - name: nome-pvc
       enable: false
       type: configMap
       configMapName: nome-configmap
-    - name: colaborattor-nfs-volume
+    - name: nfs-volume
       enable: false
       type: nfs
       server: nfs.inovvati.corp
@@ -52,7 +59,7 @@ deployment:
       enable: false
       type: secret
       secretName: my-secret
-    - name: collaborator-pvc
+    - name: nome-pvc
       enable: false
       type: hostPath
       path: "$(VOLUME_FOLDER_PATH)"
@@ -63,9 +70,9 @@ deployment:
 services:
   enable: false
   service:
-    - name: collaborator-area-hom-front
+    - name: nome-projeto
       selector:
-        app: collaborator-area-hom-front
+        app: nome-projeto
       ports:
         protocol: TCP
         port: 3003
@@ -84,7 +91,7 @@ ingress:
       pathType:
         name: Prefix
         service:
-          name: collaborator-area-hom-front
+          name: nome_projeto
           port: 3003
 
 ##################################################
@@ -93,16 +100,16 @@ ingress:
 pvs:
   enable: false
   pv:
-    - name: collaborator-pv
+    - name: nome-pv
       storage: 1Gi
       accessMode: ReadWriteOnce
       storageSize: 1Gi
-      storageClassName: manual
+      storageClassName: hostpath
       path: "$(VOLUME_FOLDER_PATH)"
       labels:
-        app: collaborator-backend
+        app: projeto-label
       claimRef:
-        name: collaborator-pvc
+        name: projeto-pvc
         namespace: homologacao
 
 ##################################################
@@ -111,12 +118,12 @@ pvs:
 pvcs:
   enable: false
   pvc:
-    - name: collaborator-pvc
+    - name: nome-pvc
       accessMode: ReadWriteOnce
       storageSize: 1Gi
-      storageClassName: manual
+      storageClassName: hostpath
       labels:
-        app: collaborator-backend
+        app: projeto-label
 
 ##################################################
 #          Valores para a secrets                #
@@ -143,3 +150,22 @@ configMaps:
     - name: nome-arquivo2.conf
       value: |
         # Configuracao em texto
+
+##################################################
+#           Valores para o job                  #
+##################################################
+
+job:
+  enable: false
+  name: nome-projeto
+  containers:
+    - name: meu-container
+      image:
+        name: harbor.inovvati.com.br/imagem
+        tag: "$(resources.pipeline.build.runName)"
+      command: ["comando"]
+      restartPolicy: Never
+      imagePullSecrets:
+        enable: true
+        secrets:
+          - name: registry-inovvati 

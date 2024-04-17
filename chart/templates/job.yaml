@@ -1,0 +1,25 @@
+{{ if .Values.job.enable }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.job.name }}
+spec:
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.job.name }}
+    spec:
+      containers:
+      {{- range .Values.job.containers }}
+      - name: {{ .name }}
+        image: {{ .image.name }}:{{ .image.tag }}
+        command: {{ .command }}
+        restartPolicy: {{ .restartPolicy }}
+        {{- if .imagePullSecrets.enable }}
+        imagePullSecrets:
+        {{- range .imagePullSecrets }}
+        - name: {{ .name }}
+        {{- end }}
+        {{- end }}
+      {{- end }}
+{{- end }}
