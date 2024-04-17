@@ -14,6 +14,8 @@ spec:
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
         command: {{ .command }}
+        ports:
+          - containerPort: {{ .ports.containerPort }}
         restartPolicy: {{ .restartPolicy }}
         {{- if .imagePullSecrets.enable }}
         imagePullSecrets:
@@ -21,5 +23,36 @@ spec:
         - name: {{ .name }}
         {{- end }}
         {{- end }}
+        volumeMounts:
+        {{- if .volumeMounts.enable }}
+        {{- range .volumeMounts.volumes }}
+        - name: {{ .name }}
+          mountPath: {{ .mountPath }}
+          readOnly: {{ .readOnly }}
+        {{- end }}
+        {{- end }}
+      {{- end }}
+      volumes:
+      {{- range .Values.job.volumes }}
+      {{- if .enable }}
+      - name: {{ .name }}
+        {{- if eq .type "configMap" }}
+        configMap:
+          name: {{ .configMapName }}
+        {{- end }}
+        {{- if eq .type "nfs" }}
+        nfs:
+          server: {{ .server }}
+          path: {{ .path }}
+        {{- end }}
+        {{- if eq .type "secret" }}
+        secret:
+          secretName: {{ .secretName }}
+        {{- end }}
+        {{- if eq .type "hostPath" }}
+        hostPath:
+          path: {{ .path }}
+        {{- end }}
+      {{- end }}
       {{- end }}
 {{- end }}
