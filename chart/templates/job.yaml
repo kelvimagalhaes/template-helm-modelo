@@ -19,8 +19,8 @@ spec:
         restartPolicy: {{ .restartPolicy }}
         {{- if .imagePullSecrets.enable }}
         imagePullSecrets:
-        {{- range .imagePullSecrets }}
-        - name: {{ .name }}
+          {{- range .imagePullSecrets }}
+          - name: {{ .name }}
         {{- end }}
         {{- end }}
         volumeMounts:
