@@ -14,7 +14,10 @@ spec:
       {{- range .Values.job.containers }}
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
-        command: {{ .command }}
+        command:
+          - "/bin/sh"
+          - "-c"
+          - "/opt/pentaho/import-export.sh --export --url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho --username=admin --password=password --charset=UTF-8 --path=/home/admin --file-path=/data/20240416.2 --overwrite=true --permission=true --retainOwnership=true"
         ports:
           - containerPort: {{ .ports.containerPort }}
         restartPolicy: {{ .restartPolicy }}
