@@ -168,4 +168,28 @@ job:
       imagePullSecrets:
         enable: true
         secrets:
-          - name: registry-inovvati 
+          - name: registry-inovvati
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: pentaho-export-pvc
+            mountPath: "$(UPLOAD_PATH)"
+            readOnly: true
+  volumes:
+    - name: pentaho-export-pvc
+      enable: false
+      type: configMap
+      configMapName: pentaho-export-configmap
+    - name: nfs-volume
+      enable: false
+      type: nfs
+      server: nfs.example.com
+      path: /path/to/nfs
+    - name: my-secret
+      enable: false
+      type: secret
+      secretName: my-secret
+    - name: pentaho-export-pvc
+      enable: false
+      type: hostPath
+      path: "$(VOLUME_FOLDER_PATH)"
