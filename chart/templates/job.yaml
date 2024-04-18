@@ -4,7 +4,7 @@ kind: Job
 metadata:
   name: {{ .Values.job.name }}
 spec:
-  backoffLimit: 1
+  backoffLimit: {{ .Values.job.backoffLimit }}
   template:
     metadata:
       labels:
@@ -23,22 +23,22 @@ spec:
         restartPolicy: Never
         {{- if .imagePullSecrets.enable }}
         imagePullSecrets:
-        {{- range .imagePullSecrets.secrets }}
+          {{- range .imagePullSecrets.secrets }}
           - name: {{ .name }}
+          {{- end }}
         {{- end }}
-        {{- end }}
-        volumeMounts:
         {{- if .volumeMounts.enable }}
-        {{- range .volumeMounts.volumes }}
+        volumeMounts:
+          {{- range .volumeMounts.volumes }}
           - name: {{ .name }}
             mountPath: {{ .mountPath | quote }}
             readOnly: {{ .readOnly }}
         {{- end }}
         {{- end }}
-      {{- end }}
+        {{- end }}
       volumes:
-      {{- range .Values.job.volumes }}
-      {{- if .enable }}
+        {{- range .Values.job.volumes }}
+        {{- if .enable }}
         - name: {{ .name }}
           {{- if eq .type "configMap" }}
           configMap:
@@ -57,6 +57,7 @@ spec:
           hostPath:
             path: {{ .path | quote }}
           {{- end }}
-      {{- end }}
+          {{- end }}
+          {{- end }}
       {{- end }}
 {{- end }}
