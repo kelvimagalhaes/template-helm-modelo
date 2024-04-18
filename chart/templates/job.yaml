@@ -21,12 +21,8 @@ spec:
           ports:
             - containerPort: {{ .ports.containerPort }}
           restartPolicy: Never
-{{- if .imagePullSecrets.enable }}
           imagePullSecrets:
-{{- range .imagePullSecrets.secrets }}
-            - name: {{ .name }}
-{{- end }}
-{{- end }}
+            - name: registry-inovvati
           volumeMounts:
 {{- if .volumeMounts.enable }}
 {{- range .volumeMounts.volumes }}
