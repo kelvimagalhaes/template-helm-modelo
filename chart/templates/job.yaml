@@ -24,9 +24,7 @@ spec:
             readOnly: {{ .readOnly }}
           {{- end }}
           {{- end }}
-        {{- if .command.enable }}
         command: {{ .command.command }}
-        {{- end }}
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
@@ -34,8 +32,9 @@ spec:
         {{- end }}
       {{- end }}
       {{- end }}
+      restartPolicy: {{ .Values.job.restartPolicy }}
       volumes:
-      {{- range $volume := .Values.deployment.volumes }}
+      {{- range $volume := .Values.job.volumes }}
       {{- if $volume.enable }}
       {{- $volumeType := $volume.type }}
       {{- if eq $volumeType "configMap" }}
