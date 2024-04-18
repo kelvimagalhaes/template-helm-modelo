@@ -11,53 +11,53 @@ spec:
         app: {{ .Values.job.name }}
     spec:
       containers:
-      {{- range .Values.job.containers }}
-      - name: {{ .name }}
-        image: {{ .image.name }}:{{ .image.tag }}
-        command:
-          - "/bin/sh"
-          - "-c"
-          - "/opt/pentaho/import-export.sh --export --url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho --username=admin --password=password --charset=UTF-8 --path=/home/admin --file-path=/data/20240416.2 --overwrite=true --permission=true --retainOwnership=true"
-        ports:
-          - containerPort: {{ .ports.containerPort }}
-        restartPolicy: Never
-        {{- if .imagePullSecrets.enable }}
-        imagePullSecrets:
-          {{- range .imagePullSecrets.secrets }}
-          - name: {{ .name }}
-          {{- end }}
-        {{- end }}
-        {{- if .volumeMounts.enable }}
-        volumeMounts:
-          {{- range .volumeMounts.volumes }}
-          - name: {{ .name }}
-            mountPath: {{ .mountPath | quote }}
-            readOnly: {{ .readOnly }}
-        {{- end }}
-        {{- end }}
-        {{- end }}
-      volumes:
-        {{- range .Values.job.volumes }}
-        {{- if .enable }}
+{{- range .Values.job.containers }}
         - name: {{ .name }}
-          {{- if eq .type "configMap" }}
+          image: {{ .image.name }}:{{ .image.tag }}
+          command:
+            - "/bin/sh"
+            - "-c"
+            - "/opt/pentaho/import-export.sh --export --url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho --username=admin --password=password --charset=UTF-8 --path=/home/admin --file-path=/data/20240416.2 --overwrite=true --permission=true --retainOwnership=true"
+          ports:
+            - containerPort: {{ .ports.containerPort }}
+          restartPolicy: Never
+{{- if .imagePullSecrets.enable }}
+          imagePullSecrets:
+{{- range .imagePullSecrets.secrets }}
+            - name: {{ .name }}
+{{- end }}
+{{- end }}
+          volumeMounts:
+{{- if .volumeMounts.enable }}
+{{- range .volumeMounts.volumes }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath | quote }}
+              readOnly: {{ .readOnly }}
+{{- end }}
+{{- end }}
+{{- end }}
+      volumes:
+{{- range .Values.job.volumes }}
+{{- if .enable }}
+        - name: {{ .name }}
+{{- if eq .type "configMap" }}
           configMap:
             name: {{ .configMapName }}
-          {{- end }}
-          {{- if eq .type "nfs" }}
+{{- end }}
+{{- if eq .type "nfs" }}
           nfs:
             server: {{ .server }}
             path: {{ .path | quote }}
-          {{- end }}
-          {{- if eq .type "secret" }}
+{{- end }}
+{{- if eq .type "secret" }}
           secret:
             secretName: {{ .secretName }}
-          {{- end }}
-          {{- if eq .type "hostPath" }}
+{{- end }}
+{{- if eq .type "hostPath" }}
           hostPath:
             path: {{ .path | quote }}
-          {{- end }}
-          {{- end }}
-          {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
       {{- end }}
 {{- end }}
