@@ -14,12 +14,9 @@ spec:
 {{- range .Values.job.containers }}
         - name: {{ .name }}
           image: {{ .image.name }}:{{ .image.tag }}
-          command: ["/bin/sh -c '/opt/pentaho/import-export.sh --export --url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho --username=admin --password=password --charset=UTF-8 --path=/home/admin --file-path=/data/20240416.2 --overwrite=true --permission=true --retainOwnership=true'"]
+          command: ["/bin/sh", "-c", {{ .command | quote }}]
           ports:
             - containerPort: {{ .ports.containerPort }}
-      restartPolicy: Never
-      imagePullSecrets:
-        - name: registry-inovvati
           volumeMounts:
 {{- if .volumeMounts.enable }}
 {{- range .volumeMounts.volumes }}
@@ -28,7 +25,9 @@ spec:
               readOnly: {{ .readOnly }}
 {{- end }}
 {{- end }}
-{{- end }}
+      restartPolicy: {{ .Values.job.restartPolicy }}
+      imagePullSecrets:
+        - name: registry-inovvati
       volumes:
 {{- range .Values.job.volumes }}
 {{- if .enable }}
@@ -53,3 +52,5 @@ spec:
 {{- end }}
 {{- end }}
 {{- end }}
+{{- end }}
+{{ end }}
