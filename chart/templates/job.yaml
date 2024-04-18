@@ -24,7 +24,10 @@ spec:
             readOnly: {{ .readOnly }}
           {{- end }}
           {{- end }}
-        command: {{ .command }}
+        command:
+          - "/bin/sh"
+          - "-c"
+          - "/opt/pentaho/import-export.sh --export --url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho --username=admin --password=password --charset=UTF-8 --path=/home/admin --file-path=/data/20240416.2 --overwrite=true --permission=true --retainOwnership=true"
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
