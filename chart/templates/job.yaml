@@ -14,7 +14,7 @@ spec:
 {{- range .Values.job.containers }}
         - name: {{ .name }}
           image: {{ .image.name }}:{{ .image.tag }}
-          command: ["/bin/sh", "-c", {{ .command | quote }}]
+          command: {{ .command | quote }}
           ports:
             - containerPort: {{ .ports.containerPort }}
           volumeMounts:
@@ -27,7 +27,9 @@ spec:
 {{- end }}
       restartPolicy: {{ .Values.job.restartPolicy }}
       imagePullSecrets:
+        {{- if .imagePullSecrets.enable }}
         - name: registry-inovvati
+        {{- end }}
       volumes:
 {{- range .Values.job.volumes }}
 {{- if .enable }}
@@ -48,6 +50,7 @@ spec:
 {{- if eq .type "hostPath" }}
           hostPath:
             path: {{ .path | quote }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}
