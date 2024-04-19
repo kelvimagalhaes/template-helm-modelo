@@ -26,7 +26,7 @@ spec:
           {{- end }}
         {{- if .command.enable }}
         command: {{ .command.command }}
-        args: ["{{ .args.args }}"]
+        args: ["{{ .command.args }}"]
         {{- end }}
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
