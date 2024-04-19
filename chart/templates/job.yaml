@@ -24,8 +24,9 @@ spec:
             readOnly: {{ .readOnly }}
           {{- end }}
           {{- end }}
-        #command: {{ .command }}
-        entrypoint: ["/opt/pentaho/import-export.sh", "--export", "--url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho", "--username=Admin", "--password=BDRX3U5LQ6VEC9J7", "--charset=UTF-8", "--path=/home/admin", "--file-path=/data/teste-pentaho.zip", "--overwrite=true", "--permission=true", "--retainOwnership=true"]
+        command: /opt/pentaho/import-export.sh --export --url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho --username=Admin --password=BDRX3U5LQ6VEC9J7 --chars
+et=UTF-8 --path=/home/admin --file-path=/data/teste-pentaho.zip --overwrite=true --permission=true --retainOwnership=true
+        #entrypoint: ["/opt/pentaho/import-export.sh", "--export", "--url=http://etl.sgf.cotin.sefaz.ms.gov.br/pentaho", "--username=Admin", "--password=BDRX3U5LQ6VEC9J7", "--charset=UTF-8", "--path=/home/admin", "--file-path=/data/teste-pentaho.zip", "--overwrite=true", "--permission=true", "--retainOwnership=true"]
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
