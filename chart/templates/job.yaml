@@ -24,9 +24,9 @@ spec:
             readOnly: {{ .readOnly }}
           {{- end }}
           {{- end }}
-        {{- if .comandos.enable }}
-        command: {{ .command }}
-        args: ["{{ .args }}"]
+        {{- if .command.enable }}
+        command: {{ .command.command }}
+        args: ["{{ .args.args }}"]
         {{- end }}
       {{- if .imagePullSecrets.enable }}
       imagePullSecrets:           
