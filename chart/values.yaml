@@ -158,28 +158,37 @@ configMaps:
 job:
   enable: false
   name: nome-projeto
+  backoffLimit: 1
+  restartPolicy: Never
   containers:
-    - name: meu-container
+    - name: nome-projeto
       image:
         name: harbor.inovvati.com.br/imagem
         tag: "$(resources.pipeline.build.runName)"
-      command: ["comando"]
-      restartPolicy: Never
+      ports:
+        containerPort: ""
       imagePullSecrets:
         enable: true
         secrets:
-          - name: registry-inovvati
+          - name: registry-inovvati 
       volumeMounts:
         enable: false
         volumes:
-          - name: pentaho-export-pvc
+          - name: nome-projeto-pvc
             mountPath: "$(UPLOAD_PATH)"
-            readOnly: true
+            readOnly: false
+      command:
+        enable: false
+        command: "['/bin/sh', '-c']"
+        args: ""
+      entrypoint:
+        enable: false
+        entrypoint: comando
   volumes:
-    - name: pentaho-export-pvc
+    - name: nome-projeto-pvc
       enable: false
       type: configMap
-      configMapName: pentaho-export-configmap
+      configMapName: nome-projeto-configmap
     - name: nfs-volume
       enable: false
       type: nfs
@@ -189,7 +198,7 @@ job:
       enable: false
       type: secret
       secretName: my-secret
-    - name: pentaho-export-pvc
+    - name: nome-projeto-pvc
       enable: false
       type: hostPath
       path: "$(VOLUME_FOLDER_PATH)"
