@@ -4,6 +4,7 @@ kind: Job
 metadata:
   name: {{ .Values.job.name }}
 spec:
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished }}
   activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds }}
   backoffLimit: {{ .Values.job.backoffLimit }}
   template:

@@ -158,6 +158,8 @@ configMaps:
 job:
   enable: false
   name: nome-projeto
+  ttlSecondsAfterFinished: 100
+  activeDeadlineSeconds: 100
   backoffLimit: 1
   restartPolicy: Never
   containers:
