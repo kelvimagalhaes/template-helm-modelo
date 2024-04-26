@@ -4,7 +4,7 @@ kind: Ingress
 metadata:
   name: {{ .Values.aplicacao.name }}
   annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    nginx.ingress.kubernetes.io/rewrite-target: {{ .Values.ingress.nginx.ingress.kubernetes.io/rewrite-target }}
 spec:
   ingressClassName: {{.Values.ingress.ingressClassName }}
   rules:
