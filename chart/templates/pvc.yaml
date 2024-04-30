@@ -13,5 +13,6 @@ spec:
     requests:
       storage: {{ .storageSize }}
   storageClassName: {{ .storageClassName }}
+  volumeName: {{ .volumeName }}
 {{- end }}
 {{- end }}

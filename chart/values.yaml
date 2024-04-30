@@ -126,6 +126,7 @@ pvcs:
       accessMode: ReadWriteOnce
       storageSize: 1Gi
       storageClassName: hostpath
+      volumeName: nome-pvc
       labels:
         app: projeto-label
 
