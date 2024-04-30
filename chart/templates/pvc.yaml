@@ -5,9 +5,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .name }}
   labels:
-    {{- range $key, $value := .labels }}
-    {{ $key }}: {{ $value }}
-    {{- end }}
+    app: {{ .labels.app }}
 spec:
   accessModes:
     - {{ .accessMode }}
