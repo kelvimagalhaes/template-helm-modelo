@@ -63,6 +63,10 @@ deployment:
       enable: false
       type: hostPath
       path: "$(VOLUME_FOLDER_PATH)"
+    - name: meu-volume
+      enable: false
+      type: persistentVolumeClaim
+      claimName: meu-pvc
 
 ##################################################
 #           Valores para o service               #

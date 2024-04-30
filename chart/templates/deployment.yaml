@@ -86,6 +86,11 @@ spec:
           hostPath:
             path: {{ $volume.path }}
       {{- end }}
+      {{- if eq $volumeType "persistentVolumeClaim" }}
+        - name: {{ $volume.name }}
+          persistentVolumeClaim:
+            claimName: {{ $volume.claimName }}
+      {{- end }}
       {{- end }}
       {{- end }}
 {{- end }}
