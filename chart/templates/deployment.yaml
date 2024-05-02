@@ -20,7 +20,9 @@ spec:
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
         ports:
-          - containerPort: {{ .ports.containerPort }}
+          {{- range .ports }}
+          - containerPort: {{ .containerPort }}
+          {{- end }}
         env:
           {{- if .envs.enable }}
           {{- range .envs.env }}
