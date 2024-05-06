@@ -1,5 +1,6 @@
 {{- if .Values.services.enable }}
 {{- range .Values.services.service }}
+---
 apiVersion: v1
 kind: Service
 metadata:
