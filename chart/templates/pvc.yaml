@@ -5,7 +5,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .name }}
   labels:
-    app: {{ .labels.app}}
+    app: {{ .labels.app }}
 spec:
   accessModes:
     - {{ .accessMode }}
