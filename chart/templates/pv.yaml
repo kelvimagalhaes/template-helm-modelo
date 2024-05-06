@@ -1,4 +1,4 @@
-{{ if .Values.pvs.enable }}
+#{{ if .Values.pvs.enable }}
 {{ range .Values.pvs.pv }}
 apiVersion: v1
 kind: PersistentVolume
@@ -20,4 +20,4 @@ spec:
     name: {{ .claimRef.name }}
     namespace: {{ .claimRef.namespace }}
 {{ end }}
-{{ end }}
+#{{ end }}
