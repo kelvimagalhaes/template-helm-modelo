@@ -1,5 +1,6 @@
 {{- if .Values.pvs.enable }}
 {{- range .Values.pvs.pv }}
+---
 apiVersion: v1
 kind: PersistentVolume
 metadata:
