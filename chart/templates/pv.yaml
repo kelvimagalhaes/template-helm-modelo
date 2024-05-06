@@ -1,5 +1,5 @@
-#{{ if .Values.pvs.enable }}
-{{ range .Values.pvs.pv }}
+{{- if .Values.pvs.enable }}
+{{- range .Values.pvs.pv }}
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -16,8 +16,9 @@ spec:
   storageClassName: {{ .storageClassName }}
   hostPath:
     path: {{ .path }}
+  persistentVolumeReclaimPolicy: Retain
   claimRef:
     name: {{ .claimRef.name }}
     namespace: {{ .claimRef.namespace }}
-{{ end }}
-#{{ end }}
+{{- end }}
+{{- end }}
