@@ -1,11 +1,13 @@
-#{{- if .Values.pvcs.enable }}
+{{- if .Values.pvcs.enable }}
 {{- range .Values.pvcs.pvc }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: {{ .name }}
   labels:
-    app: {{ .labels.app }}
+    {{- range $key, $value := .labels }}
+    {{ $key }}: {{ $value | quote }}
+    {{- end }}
 spec:
   accessModes:
     - {{ .accessMode }}
@@ -14,4 +16,4 @@ spec:
       storage: {{ .storageSize }}
   storageClassName: {{ .storageClassName }}
 {{- end }}
-#{{- end }}
+{{- end }}
