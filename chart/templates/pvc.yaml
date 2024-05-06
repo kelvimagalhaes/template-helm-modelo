@@ -1,4 +1,4 @@
-{{- if .Values.pvcs.enable }}
+#{{- if .Values.pvcs.enable }}
 {{- range .Values.pvcs.pvc }}
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -14,4 +14,4 @@ spec:
       storage: {{ .storageSize }}
   storageClassName: {{ .storageClassName }}
 {{- end }}
-{{- end }}
+#{{- end }}
