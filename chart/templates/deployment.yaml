@@ -61,6 +61,14 @@ spec:
         {{- end }}
       {{- end }}
       {{- end }}
+      {{- if .tolerations.enable }}
+      tolerations: 
+        {{- range .tolerations }}
+        - key: "{{ .key }}"
+          value: "{{ .value }}"
+          effect: "{{ .effect }}"
+        {{- end }}
+      {{- end }}
       volumes:
       {{- range $volume := .Values.deployment.volumes }}
       {{- if $volume.enable }}
