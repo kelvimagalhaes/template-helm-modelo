@@ -65,6 +65,7 @@ spec:
       tolerations: 
         {{- range .tolerations }}
         - key: "{{ .key }}"
+          operator: "{{ .operator }}"
           value: "{{ .value }}"
           effect: "{{ .effect }}"
         {{- end }}
