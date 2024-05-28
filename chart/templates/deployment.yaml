@@ -60,15 +60,15 @@ spec:
         - name: {{ .name }}
         {{- end }}
       {{- end }}
-      {{- end }}
       {{- if .tolerations.enable }}
       tolerations: 
-        {{- range .tolerations }}
+        {{- range .tolerations.tolerations }}
         - key: "{{ .key }}"
           operator: "{{ .operator }}"
           value: "{{ .value }}"
           effect: "{{ .effect }}"
         {{- end }}
+      {{- end }}
       {{- end }}
       volumes:
       {{- range $volume := .Values.deployment.volumes }}
