@@ -36,21 +36,13 @@ spec:
         image: {{ .image.name }}:{{ .image.tag }}
         ports:
           - containerPort: {{ .ports.containerPort }}
+        {{- if .envs.enable }}
         env:
-          {{- if .envs.enable }}
           {{- range .envs.env }}
           - name: {{ .key }}
-            {{- if .value }}
             value: {{ .value | quote }}
-            {{- end }}
-            {{- if .secretKeyRef }}
-            valueFrom:
-              secretKeyRef:
-                name: {{ .name | quote }}
-                key: {{ .key | quote }}
-            {{- end }}
           {{- end }}
-          {{- end }}
+        {{- end }}
         resources:
           requests:
             cpu: "{{ .resources.requests.cpu }}"
