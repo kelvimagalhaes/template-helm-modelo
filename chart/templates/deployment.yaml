@@ -15,6 +15,21 @@ spec:
       labels:
         app: {{ .Values.aplicacao.name }}
     spec:
+      {{- if .Values.nodeSelector.enable }}
+      nodeSelector:
+        {{- range $key, $value := .Values.nodeSelector.labels }}
+        {{ $key }}: {{ $value | quote }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.tolerations.enable }}
+      tolerations: 
+        {{- range .Values.tolerations.tolerations }}
+        - key: "{{ .key }}"
+          operator: "{{ .operator }}"
+          value: "{{ .value }}"
+          effect: "{{ .effect }}"
+        {{- end }}
+      {{- end }}
       containers:
       {{- range .Values.deployment.containers }}
       - name: {{ .name }}
@@ -34,8 +49,8 @@ spec:
                 name: {{ .name | quote }}
                 key: {{ .key | quote }}
             {{- end }}
-          {{- end }}
-          {{- end }}
+            {{- end }}
+        {{- end }}
         resources:
           requests:
             cpu: "{{ .resources.requests.cpu }}"
@@ -58,21 +73,6 @@ spec:
       imagePullSecrets:           
         {{- range .imagePullSecrets.secrets }}
         - name: {{ .name }}
-        {{- end }}
-      {{- end }}
-      {{- if .nodeSelector.enable }}
-      nodeSelector:
-        {{- range $key, $value := .Values.deployment.nodeSelector.labels }}
-        {{ $key }}: {{ $value | quote }}
-        {{- end }}
-      {{- end }}
-      {{- if .tolerations.enable }}
-      tolerations: 
-        {{- range .tolerations.tolerations }}
-        - key: "{{ .key }}"
-          operator: "{{ .operator }}"
-          value: "{{ .value }}"
-          effect: "{{ .effect }}"
         {{- end }}
       {{- end }}
       {{- end }}
