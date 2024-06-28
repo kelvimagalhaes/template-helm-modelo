@@ -69,34 +69,34 @@ spec:
       {{- end }}
       {{- end }}
       volumes:
-      {{- range .Values.volumes }}
-      {{- if .enable }}
-      {{- $volumeType := .type }}
+      {{- range $volume := .Values.deployment.volumes }}
+      {{- if $volume.enable }}
+      {{- $volumeType := $volume.type }}
       {{- if eq $volumeType "configMap" }}
-        - name: {{ .name }}
+        - name: {{ $volume.name }}
           configMap:          
-            name: {{ .configMapName }}
+            name: {{ $volume.configMapName }}
       {{- end }}
       {{- if eq $volumeType "nfs" }}
-        - name: {{ .name }}
+        - name: {{ $volume.name }}
           nfs:
-            server: {{ .server }}
-            path: {{ .path }}
+            server: {{ $volume.server }}
+            path: {{ $volume.path }}
       {{- end }}
       {{- if eq $volumeType "secret" }}
-        - name: {{ .name }}
+        - name: {{ $volume.name }}
           secret:
-            secretName: {{ .secretName }}
+            secretName: {{ $volume.secretName }}
       {{- end }}
       {{- if eq $volumeType "hostPath" }}
-        - name: {{ .name }}
+        - name: {{ $volume.name }}
           hostPath:
-            path: {{ .path }}
+            path: {{ $volume.path }}
       {{- end }}
       {{- if eq $volumeType "persistentVolumeClaim" }}
-        - name: {{ .name }}
+        - name: {{ $volume.name }}
           persistentVolumeClaim:
-            claimName: {{ .claimName }}
+            claimName: {{ $volume.claimName }}
       {{- end }}
       {{- end }}
       {{- end }}
