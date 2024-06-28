@@ -69,35 +69,31 @@ spec:
       {{- end }}
       {{- end }}
       volumes:
-      {{- range $volume := .Values.deployment.volumes }}
+      {{- range $volume := .Values.volumes }}
       {{- if $volume.enable }}
-      {{- $volumeType := $volume.type }}
-      {{- if eq $volumeType "configMap" }}
-        - name: {{ $volume.name }}
-          configMap:          
-            name: {{ $volume.configMapName }}
-      {{- end }}
-      {{- if eq $volumeType "nfs" }}
-        - name: {{ $volume.name }}
-          nfs:
-            server: {{ $volume.server }}
-            path: {{ $volume.path }}
-      {{- end }}
-      {{- if eq $volumeType "secret" }}
-        - name: {{ $volume.name }}
-          secret:
-            secretName: {{ $volume.secretName }}
-      {{- end }}
-      {{- if eq $volumeType "hostPath" }}
-        - name: {{ $volume.name }}
-          hostPath:
-            path: {{ $volume.path }}
-      {{- end }}
-      {{- if eq $volumeType "persistentVolumeClaim" }}
-        - name: {{ $volume.name }}
-          persistentVolumeClaim:
-            claimName: {{ $volume.claimName }}
-      {{- end }}
+      - name: {{ $volume.name }}
+        {{- $volumeType := $volume.type }}
+        {{- if eq $volumeType "configMap" }}
+        configMap:
+          name: {{ $volume.configMapName }}
+        {{- end }}
+        {{- if eq $volumeType "nfs" }}
+        nfs:
+          server: {{ $volume.server }}
+          path: {{ $volume.path }}
+        {{- end }}
+        {{- if eq $volumeType "secret" }}
+        secret:
+          secretName: {{ $volume.secretName }}
+        {{- end }}
+        {{- if eq $volumeType "hostPath" }}
+        hostPath:
+          path: {{ $volume.path }}
+        {{- end }}
+        {{- if eq $volumeType "persistentVolumeClaim" }}
+        persistentVolumeClaim:
+          claimName: {{ $volume.claimName }}
+        {{- end }}
       {{- end }}
       {{- end }}
 {{- end }}
