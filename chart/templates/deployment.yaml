@@ -22,7 +22,7 @@ spec:
         {{- end }}
       {{- end }}
       {{- if .Values.tolerations.enable }}
-      tolerations: 
+      tolerations:
         {{- range .Values.tolerations.tolerations }}
         - key: "{{ .key }}"
           operator: "{{ .operator }}"
@@ -62,7 +62,7 @@ spec:
         command: {{ .command.command }}
         {{- end }}
       {{- if .imagePullSecrets.enable }}
-      imagePullSecrets:           
+      imagePullSecrets:
         {{- range .imagePullSecrets.secrets }}
         - name: {{ .name }}
         {{- end }}
