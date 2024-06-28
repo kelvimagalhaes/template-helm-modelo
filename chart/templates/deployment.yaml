@@ -60,6 +60,13 @@ spec:
         - name: {{ .name }}
         {{- end }}
       {{- end }}
+      {{- if .nodeSelector.enable }}
+      nodeSelector:
+        {{- range .nodeSelector.labels }}
+        - key: "{{ .key }}"
+          labels: "{{ .labels }}"
+      {{- end }}
+        {{- end }}
       {{- if .tolerations.enable }}
       tolerations: 
         {{- range .tolerations.tolerations }}
