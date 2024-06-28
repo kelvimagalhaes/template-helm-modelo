@@ -49,8 +49,8 @@ spec:
                 name: {{ .name | quote }}
                 key: {{ .key | quote }}
             {{- end }}
-            {{- end }}
-        {{- end }}
+          {{- end }}
+          {{- end }}
         resources:
           requests:
             cpu: "{{ .resources.requests.cpu }}"
@@ -77,34 +77,34 @@ spec:
       {{- end }}
       {{- end }}
       volumes:
-      {{- range $volume := .Values.deployment.volumes }}
-      {{- if $volume.enable }}
-      {{- $volumeType := $volume.type }}
+      {{- range .Values.volumes }}
+      {{- if .enable }}
+      {{- $volumeType := .type }}
       {{- if eq $volumeType "configMap" }}
-        - name: {{ $volume.name }}
+        - name: {{ .name }}
           configMap:          
-            name: {{ $volume.configMapName }}
+            name: {{ .configMapName }}
       {{- end }}
       {{- if eq $volumeType "nfs" }}
-        - name: {{ $volume.name }}
+        - name: {{ .name }}
           nfs:
-            server: {{ $volume.server }}
-            path: {{ $volume.path }}
+            server: {{ .server }}
+            path: {{ .path }}
       {{- end }}
       {{- if eq $volumeType "secret" }}
-        - name: {{ $volume.name }}
+        - name: {{ .name }}
           secret:
-            secretName: {{ $volume.secretName }}
+            secretName: {{ .secretName }}
       {{- end }}
       {{- if eq $volumeType "hostPath" }}
-        - name: {{ $volume.name }}
+        - name: {{ .name }}
           hostPath:
-            path: {{ $volume.path }}
+            path: {{ .path }}
       {{- end }}
       {{- if eq $volumeType "persistentVolumeClaim" }}
-        - name: {{ $volume.name }}
+        - name: {{ .name }}
           persistentVolumeClaim:
-            claimName: {{ $volume.claimName }}
+            claimName: {{ .claimName }}
       {{- end }}
       {{- end }}
       {{- end }}
