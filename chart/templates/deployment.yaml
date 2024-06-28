@@ -62,11 +62,10 @@ spec:
       {{- end }}
       {{- if .nodeSelector.enable }}
       nodeSelector:
-        {{- range .nodeSelector.labels }}
-        - key: "{{ .key }}"
-          labels: "{{ .labels }}"
-      {{- end }}
+        {{- range $key, $value := .Values.deployment.nodeSelector.labels }}
+        {{ $key }}: {{ $value | quote }}
         {{- end }}
+      {{- end }}
       {{- if .tolerations.enable }}
       tolerations: 
         {{- range .tolerations.tolerations }}
