@@ -15,27 +15,34 @@ spec:
       labels:
         app: {{ .Values.aplicacao.name }}
     spec:
+      {{- if .Values.nodeSelector.enable }}
+      nodeSelector:
+        {{- range $key, $value := .Values.nodeSelector.labels }}
+        {{ $key }}: {{ $value | quote }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.tolerations.enable }}
+      tolerations:
+        {{- range .Values.tolerations.tolerations }}
+        - key: "{{ .key }}"
+          operator: "{{ .operator }}"
+          value: "{{ .value }}"
+          effect: "{{ .effect }}"
+        {{- end }}
+      {{- end }}
       containers:
       {{- range .Values.deployment.containers }}
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
         ports:
           - containerPort: {{ .ports.containerPort }}
+        {{- if .envs.enable }}
         env:
-          {{- if .envs.enable }}
           {{- range .envs.env }}
           - name: {{ .key }}
-            {{- if .value }}
             value: {{ .value | quote }}
-            {{- end }}
-            {{- if .secretKeyRef }}
-            valueFrom:
-              secretKeyRef:
-                name: {{ .name | quote }}
-                key: {{ .key | quote }}
-            {{- end }}
           {{- end }}
-          {{- end }}
+        {{- end }}
         resources:
           requests:
             cpu: "{{ .resources.requests.cpu }}"
@@ -55,42 +62,38 @@ spec:
         command: {{ .command.command }}
         {{- end }}
       {{- if .imagePullSecrets.enable }}
-      imagePullSecrets:           
+      imagePullSecrets:
         {{- range .imagePullSecrets.secrets }}
         - name: {{ .name }}
         {{- end }}
       {{- end }}
       {{- end }}
       volumes:
-      {{- range $volume := .Values.deployment.volumes }}
+      {{- range $volume := .Values.volumes }}
       {{- if $volume.enable }}
-      {{- $volumeType := $volume.type }}
-      {{- if eq $volumeType "configMap" }}
-        - name: {{ $volume.name }}
-          configMap:          
-            name: {{ $volume.configMapName }}
-      {{- end }}
-      {{- if eq $volumeType "nfs" }}
-        - name: {{ $volume.name }}
-          nfs:
-            server: {{ $volume.server }}
-            path: {{ $volume.path }}
-      {{- end }}
-      {{- if eq $volumeType "secret" }}
-        - name: {{ $volume.name }}
-          secret:
-            secretName: {{ $volume.secretName }}
-      {{- end }}
-      {{- if eq $volumeType "hostPath" }}
-        - name: {{ $volume.name }}
-          hostPath:
-            path: {{ $volume.path }}
-      {{- end }}
-      {{- if eq $volumeType "persistentVolumeClaim" }}
-        - name: {{ $volume.name }}
-          persistentVolumeClaim:
-            claimName: {{ $volume.claimName }}
-      {{- end }}
+      - name: {{ $volume.name }}
+        {{- $volumeType := $volume.type }}
+        {{- if eq $volumeType "configMap" }}
+        configMap:
+          name: {{ $volume.configMapName }}
+        {{- end }}
+        {{- if eq $volumeType "nfs" }}
+        nfs:
+          server: {{ $volume.server }}
+          path: {{ $volume.path }}
+        {{- end }}
+        {{- if eq $volumeType "secret" }}
+        secret:
+          secretName: {{ $volume.secretName }}
+        {{- end }}
+        {{- if eq $volumeType "hostPath" }}
+        hostPath:
+          path: {{ $volume.path }}
+        {{- end }}
+        {{- if eq $volumeType "persistentVolumeClaim" }}
+        persistentVolumeClaim:
+          claimName: {{ $volume.claimName }}
+        {{- end }}
       {{- end }}
       {{- end }}
 {{- end }}
