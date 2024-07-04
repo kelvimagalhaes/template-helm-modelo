@@ -105,18 +105,24 @@ services:
 ##################################################
 #            Valores para o ingress              #
 ##################################################
+
 ingress:
-  enable: false
   ingressClassName: nginx
+  enable: false
+  annotations:
+    enable: false
+    annotations:
+      - key: key1
+        value: value1
   rules:
     - host: 
-      name: dev.agetec.psgitsm.inovvati.corp
+      name: inovvati.corp
       path: /
       pathType:
         name: Prefix
         service:
-          name: psgitsm-agetec-dev
-          port: 80
+          name: nome_projeto
+          port: 3003
 
 ##################################################
 #              Valores para o PV                 #

@@ -5,6 +5,11 @@ metadata:
   name: {{ .Values.aplicacao.name }}
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /$1
+  {{ if .Values.ingress.annotations.enable }}
+  {{- range .Values.ingress.annotations.annotations }}
+    {{ .key }}: "{{ .value }}"
+  {{- end }}
+  {{- end }}
 spec:
   ingressClassName: {{.Values.ingress.ingressClassName }}
   rules:
