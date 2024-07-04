@@ -49,12 +49,12 @@ deployment:
             readOnly: false
 
 nodeSelector:
-  enable: true
+  enable: false
   labels:
     dedicated: psgitsm
 
 tolerations:
-  enable: true
+  enable: false
   tolerations:
     - key: "dedicated"
       operator: "Equal"
