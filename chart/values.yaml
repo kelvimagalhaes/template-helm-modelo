@@ -3,23 +3,23 @@
 ##################################################
 
 aplicacao:
-  name: psgitsm-agetec-dev
+  name: nome-projeto
 
 deployment:
   enable: true
   replicas: ""
   containers:
-    - name: psgitsm-agetec-dev
+    - name: nome-container
       resources:
         requests:
-          cpu: "$(DEPLOYMENT_REQUEST_CPU)"
-          memory: "$(DEPLOYMENT_REQUEST_MEMORY)"
+          cpu: ""
+          memory: ""
         limits:
-          cpu: "$(DEPLOYMENT_LIMITS_CPU)"
-          memory: "$(DEPLOYMENT_LIMITS_MEMORY)"
+          cpu: ""
+          memory: ""
       image:
-        name: "$(DEPLOYMENT_IMAGE_BACK)"
-        tag: "$(resources.pipeline.build.runName)"
+        name: "harbor.inovvati.com.br/imagem"
+        tag: "tag"
       ports:
         containerPort: 80
       envs: 
@@ -30,7 +30,7 @@ deployment:
       envFrom:
         enable: false
         secretName:
-          - name: name-application
+          - name: nome-secret
       command:
         enable: false
         command: ["meu-comando"]
@@ -41,26 +41,20 @@ deployment:
       volumeMounts:
         enable: true
         volumes:
-          - name: agetec-dev-files
-            mountPath: "$(UPLOAD_PATH)"
+          - name: nome-volumemounts
+            mountPath: ""
             readOnly: false
-          - name: agetec-dev-session
-            mountPath: "$(UPLOAD_SESSION)"
-            readOnly: false
-
 nodeSelector:
   enable: false
   labels:
-    dedicated: psgitsm
-
+    dedicated: nome-labels
 tolerations:
   enable: false
   tolerations:
     - key: "dedicated"
       operator: "Equal"
-      value: "psgitsm"
+      value: "valor"
       effect: "NoSchedule"
-
 volumes:
   - name: nome-application-pvc
     enable: false
@@ -78,15 +72,11 @@ volumes:
   - name: agetec-dev-pvc
     enable: false
     type: hostPath
-    path: "$(VOLUME_FOLDER_PATH)"
+    path: ""
   - name: agetec-dev-files
     enable: true
     type: persistentVolumeClaim
     claimName: agetec-dev-files-pvc
-  - name: agetec-dev-session
-    enable: true
-    type: persistentVolumeClaim
-    claimName: agetec-dev-session-pvc
 
 ##################################################
 #           Valores para o service               #
@@ -94,9 +84,9 @@ volumes:
 services:
   enable: false
   service:
-    - name: psgitsm-agetec-dev
+    - name: nome-service
       selector:
-        app: psgitsm-agetec-dev
+        app: nome-service
       ports:
         protocol: TCP
         port: ""
@@ -116,13 +106,13 @@ ingress:
         value: value1
   rules:
     - host: 
-      name: inovvati.corp
+      name: dns.inovvati.corp
       path: /
       pathType:
         name: Prefix
         service:
-          name: nome_projeto
-          port: 3003
+          name: nome-service
+          port: 80
 
 ##################################################
 #              Valores para o PV                 #
@@ -130,27 +120,16 @@ ingress:
 pvs:
   enable: true
   pv:
-    - name: agetec-dev-files-pv
+    - name: nome-pv
       storage: 1Gi
       accessMode: ReadWriteOnce
       storageSize: 1Gi
       storageClassName: hostpath
-      path: "$(FOLDER_PATH)"
+      path: ""
       labels:
-        app: psgitsm-agetec-dev
+        app: nome-pv
       claimRef:
-        name: agetec-dev-files-pvc
-        namespace: homologacao
-    - name: agetec-dev-session-pv
-      storage: 1Gi
-      accessMode: ReadWriteOnce
-      storageSize: 1Gi
-      storageClassName: hostpath
-      path: "$(VOLUME_FOLDER_PATH)"
-      labels:
-        app: psgitsm-agetec-dev
-      claimRef:
-        name: agetec-dev-session-pvc
+        name: nome-pvc
         namespace: homologacao
 
 ##################################################
@@ -159,18 +138,12 @@ pvs:
 pvcs:
   enable: true
   pvc:
-    - name: agetec-dev-files-pvc
+    - name: nome-pvc
       accessMode: ReadWriteOnce
       storageSize: 1Gi
       storageClassName: longhorn
       labels:
-        app: psgitsm-agetec-dev
-    - name: agetec-dev-session-pvc
-      accessMode: ReadWriteOnce
-      storageSize: 1Gi
-      storageClassName: longhorn
-      labels:
-        app: psgitsm-agetec-dev
+        app: nome-pvc
 
 ##################################################
 #          Valores para a secrets                #
@@ -178,7 +151,7 @@ pvcs:
 secrets:
   enable: false
   secret:
-    - name: collaborator-backend
+    - name: nome-secret
       type: Opaque
       data:
         DB_PASSWORD: ""
@@ -205,16 +178,31 @@ configMaps:
 
 job:
   enable: false
-  name: nome-projeto
+  name: nome-job
   backoffLimit: 1
   restartPolicy: Never
   containers:
-    - name: nome-projeto
+    - name: nome-container
       image:
-        name: harbor.inovvati.com.br/imagem
-        tag: "$(resources.pipeline.build.runName)"
+        name: "harbor.inovvati.com.br/imagem"
+        tag: "tag"
       ports:
         containerPort: ""
+      envs: 
+        enable: false
+        env:
+          - key: "TZ"
+            value: "America/Campo_Grande"
+      envFrom:
+        enable: false
+        secretName:
+          - name: nome-secret
+      command:
+        enable: false
+        command: ["meu-comando"]
+      entrypoint:
+        enable: false
+        entrypoint: comando
       imagePullSecrets:
         enable: true
         secrets:
@@ -222,16 +210,9 @@ job:
       volumeMounts:
         enable: false
         volumes:
-          - name: nome-projeto-pvc
-            mountPath: "$(UPLOAD_PATH)"
+          - name: 
+            mountPath: ""
             readOnly: false
-      command:
-        enable: false
-        command: "['/bin/sh', '-c']"
-        args: ""
-      entrypoint:
-        enable: false
-        entrypoint: comando
   volumes:
     - name: nome-projeto-pvc
       enable: false

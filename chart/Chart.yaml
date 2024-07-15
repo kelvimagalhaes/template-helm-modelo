@@ -9,6 +9,6 @@ keywords:
 maintainers:
   - name: Equipe DevOps Inovvati
     email: infraestrutura@inovvati.com.br
-    url: https://grafanak8s.inovvati.corp
+    url: https://dns.inovvati.corp
 sources:
   - https://dr34mt34m@dev.azure.com/dr34mt34m/Infra-PSG/_git/template-helm-modelo
