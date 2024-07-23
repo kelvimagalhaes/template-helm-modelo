@@ -38,6 +38,7 @@ spec:
           {{- end }}
         {{- if .command.enable }}
         command: {{ .command.command }}
+        args: [{{ .command.args }}]
         {{- end }}
         {{- if .entrypoint.enable }}
         args: [{{ .entrypoint.entrypoint }}]
