@@ -7,8 +7,8 @@ metadata:
     app: {{ .Values.job.name }}
 spec:
   backoffLimit: {{ .Values.job.backoffLimit }}
-  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished }}
-  activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds }}
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 3600 }}
+  activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds | default 600 }}
   template:
     metadata:
       labels:
@@ -43,11 +43,13 @@ spec:
         args: [{{ .entrypoint.entrypoint }}]
         {{- end }}
       {{- end }}
-      {{- if .imagePullSecrets.enable }}
+      {{- if hasKey .Values.job "imagePullSecrets" }}
+      {{- if .Values.job.imagePullSecrets.enable }}
       imagePullSecrets:
         {{- range .Values.job.imagePullSecrets.secrets }}
         - name: {{ .name }}
         {{- end }}
+      {{- end }}
       {{- end }}
       volumes:
       {{- range $volume := .Values.job.volumes }}
