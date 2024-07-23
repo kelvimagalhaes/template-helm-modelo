@@ -201,7 +201,8 @@ job:
           - name: nome-secret
       command:
         enable: false
-        command: ["meu-comando"]
+        command: "['/bin/sh', '-c']"
+        args: ""
       entrypoint:
         enable: false
         entrypoint: comando
