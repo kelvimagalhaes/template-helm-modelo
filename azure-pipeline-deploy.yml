@@ -100,7 +100,7 @@ stages:
                 pvcs.pvc[0].accessMode=ReadWriteOnce
                 pvcs.pvc[0].storageSize=5Gi
                 pvcs.pvc[0].storageClassName=hostpath
-                pvcs.pvc[0].labels.app=cabine-adm-dev
+                pvcs.pvc[0].labels.app=nome-label
                 
                 secrets.enable=false
                 

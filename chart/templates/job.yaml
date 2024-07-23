@@ -1,23 +1,33 @@
-{{ if .Values.job.enable }}
+{{- if .Values.job.enable }}
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ .Values.job.name }}
+  labels:
+    app: {{ .Values.job.name }}
 spec:
+  backoffLimit: {{ .Values.job.backoffLimit }}
   ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished }}
   activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds }}
-  backoffLimit: {{ .Values.job.backoffLimit }}
   template:
     metadata:
       labels:
         app: {{ .Values.job.name }}
     spec:
+      restartPolicy: {{ .Values.job.restartPolicy }}
       containers:
       {{- range .Values.job.containers }}
       - name: {{ .name }}
         image: {{ .image.name }}:{{ .image.tag }}
         ports:
           - containerPort: {{ .ports.containerPort }}
+        {{- if .envs.enable }}
+        env:
+          {{- range .envs.env }}
+          - name: {{ .key }}
+            value: {{ .value | quote }}
+          {{- end }}
+        {{- end }}
         volumeMounts:
           {{- if .volumeMounts.enable }}
           {{- range .volumeMounts.volumes }}
@@ -28,44 +38,43 @@ spec:
           {{- end }}
         {{- if .command.enable }}
         command: {{ .command.command }}
-        args: [{{ .command.args }}]
         {{- end }}
         {{- if .entrypoint.enable }}
-        entrypoint: {{ .entrypoint.entrypoint }}
+        args: [{{ .entrypoint.entrypoint }}]
         {{- end }}
+      {{- end }}
       {{- if .imagePullSecrets.enable }}
-      imagePullSecrets:           
-        {{- range .imagePullSecrets.secrets }}
+      imagePullSecrets:
+        {{- range .Values.job.imagePullSecrets.secrets }}
         - name: {{ .name }}
         {{- end }}
       {{- end }}
-      {{- end }}
-      restartPolicy: {{ .Values.job.restartPolicy }}
       volumes:
       {{- range $volume := .Values.job.volumes }}
       {{- if $volume.enable }}
-      {{- $volumeType := $volume.type }}
-      {{- if eq $volumeType "configMap" }}
-        - name: {{ $volume.name }}
-          configMap:          
-            name: {{ $volume.configMapName }}
-      {{- end }}
-      {{- if eq $volumeType "nfs" }}
-        - name: {{ $volume.name }}
-          nfs:
-            server: {{ $volume.server }}
-            path: {{ $volume.path }}
-      {{- end }}
-      {{- if eq $volumeType "secret" }}
-        - name: {{ $volume.name }}
-          secret:
-            secretName: {{ $volume.secretName }}
-      {{- end }}
-      {{- if eq $volumeType "hostPath" }}
-        - name: {{ $volume.name }}
-          hostPath:
-            path: {{ $volume.path }}
-      {{- end }}
+      - name: {{ $volume.name }}
+        {{- $volumeType := $volume.type }}
+        {{- if eq $volumeType "configMap" }}
+        configMap:
+          name: {{ $volume.configMapName }}
+        {{- end }}
+        {{- if eq $volumeType "nfs" }}
+        nfs:
+          server: {{ $volume.server }}
+          path: {{ $volume.path }}
+        {{- end }}
+        {{- if eq $volumeType "secret" }}
+        secret:
+          secretName: {{ $volume.secretName }}
+        {{- end }}
+        {{- if eq $volumeType "hostPath" }}
+        hostPath:
+          path: {{ $volume.path }}
+        {{- end }}
+        {{- if eq $volumeType "persistentVolumeClaim" }}
+        persistentVolumeClaim:
+          claimName: {{ $volume.claimName }}
+        {{- end }}
       {{- end }}
       {{- end }}
 {{- end }}

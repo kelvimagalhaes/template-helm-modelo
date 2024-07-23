@@ -39,7 +39,7 @@ deployment:
         secrets:
           - name: registry-inovvati
       volumeMounts:
-        enable: true
+        enable: false
         volumes:
           - name: nome-volumemounts
             mountPath: ""
@@ -69,14 +69,14 @@ volumes:
     enable: false
     type: secret
     secretName: my-secret
-  - name: agetec-dev-pvc
+  - name: nome-pvc
     enable: false
     type: hostPath
     path: ""
-  - name: agetec-dev-files
-    enable: true
+  - name: nome-pvc
+    enable: false
     type: persistentVolumeClaim
-    claimName: agetec-dev-files-pvc
+    claimName: nome-pvc
 
 ##################################################
 #           Valores para o service               #
@@ -181,6 +181,8 @@ job:
   name: nome-job
   backoffLimit: 1
   restartPolicy: Never
+  ttlSecondsAfterFinished: 3600
+  activeDeadlineSeconds: 600
   containers:
     - name: nome-container
       image:
@@ -231,3 +233,7 @@ job:
       enable: false
       type: hostPath
       path: "$(VOLUME_FOLDER_PATH)"
+    - name: nome-pvc
+      enable: true
+      type: persistentVolumeClaim
+      claimName: nome-pvc
