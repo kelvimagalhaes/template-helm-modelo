@@ -102,17 +102,29 @@ ingress:
   annotations:
     enable: false
     annotations:
-      - key: key1
-        value: value1
+      - key: "nginx.ingress.kubernetes.io/rewrite-target"
+        value: "/$1"
   rules:
-    - host: 
-      name: dns.inovvati.corp
-      path: /
-      pathType:
-        name: Prefix
-        service:
-          name: nome-service
-          port: 80
+    - host: dns.inovvati.corp
+      paths:
+        - path: /caminho1
+          pathType:
+            name: Prefix
+            service:
+              name: service-caminho1
+              port: 8080
+        - path: /caminho2
+          pathType:
+            name: Prefix
+            service:
+              name: service-caminho2
+              port: 8081
+        - path: /caminho3
+          pathType:
+            name: Prefix
+            service:
+              name: service-caminho3
+              port: 8082
 
 ##################################################
 #              Valores para o PV                 #
