@@ -3,28 +3,26 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ .Values.aplicacao.name }}
+  namespace: {{ .Release.Namespace }}
   annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /$1
-    {{- if .Values.ingress.annotations.enable }}
     {{- range .Values.ingress.annotations.annotations }}
     {{ .key }}: "{{ .value }}"
-    {{- end }}
     {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.ingressClassName }}
   rules:
-    {{- range $host, $paths := .Values.ingress.rules }}
-    - host: {{ $host }}
+    {{- range .Values.ingress.rules }}
+    - host: {{ .host }}
       http:
         paths:
-        {{- range $paths }}
-        - path: {{ .path }}
-          pathType: {{ .pathType.name }}
-          backend:
-            service:
-              name: {{ .pathType.service.name }}
-              port:
-                number: {{ .pathType.service.port }}
-        {{- end }}
+          {{- range .paths }}
+          - path: {{ .path }}
+            pathType: {{ .pathType.name }}
+            backend:
+              service:
+                name: {{ .pathType.service.name }}
+                port:
+                  number: {{ .pathType.service.port }}
+          {{- end }}
     {{- end }}
 {{- end }}
