@@ -130,7 +130,7 @@ ingress:
 #              Valores para o PV                 #
 ##################################################
 pvs:
-  enable: true
+  enable: false
   pv:
     - name: nome-pv
       storage: 1Gi
