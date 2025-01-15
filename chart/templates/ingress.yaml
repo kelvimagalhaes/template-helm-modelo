@@ -10,18 +10,20 @@ metadata:
   {{- end }}
   {{- end }}
 spec:
-  ingressClassName: {{.Values.ingress.ingressClassName }}
+  ingressClassName: {{ .Values.ingress.ingressClassName }}
   rules:
- {{- range .Values.ingress.rules }}
-  - host: {{ .name }}
+  {{- range .Values.ingress.rules }}
+  - host: {{ .host }}
     http:
       paths:
-      - path: {{ .path }}
+      {{- range .paths }}
+      - path: {{ .path | quote }}
         pathType: {{ .pathType.name }}
         backend:
           service:
-            name: {{ .pathType.service.name }}
+            name: {{ .service.name }}
             port:
-              number: {{ .pathType.service.port }}
+              number: {{ .service.port }}
+      {{- end }}
   {{- end }}
 {{ end }}
