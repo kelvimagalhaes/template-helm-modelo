@@ -21,9 +21,9 @@ spec:
         pathType: {{ .pathType.name | quote }}
         backend:
           service:
-            name: {{ .service.name }}
+            name: {{ pathType.service.name }}
             port:
-              number: {{ .service.port }}
+              number: {{ pathType.service.port }}
       {{- end }}
   {{- end }}
 {{ end }}
