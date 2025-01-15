@@ -18,7 +18,7 @@ spec:
       paths:
       {{- range .paths }}
       - path: {{ .path | quote }}
-        pathType: {{ .pathType.name }}
+        pathType: {{ .pathType.name | quote }}
         backend:
           service:
             name: {{ .service.name }}
