@@ -24,6 +24,7 @@ stages:
       displayName: 'Create and push tag'
       
     - script: |
+        cd chart
         helm package chart --version ${{ parameters.VERSION_HELM }}
       displayName: 'Package Helm Chart'
       
