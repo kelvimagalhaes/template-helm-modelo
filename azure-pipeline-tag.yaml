@@ -23,3 +23,10 @@ stages:
         git push --tags
       displayName: 'Create and push tag'
       
+    - script: |
+        helm package chart --version ${{ parameters.VERSION_HELM }}
+      displayName: 'Package Helm Chart'
+      
+    - script: |
+        helm push template-helm-modelo-${{ parameters.VERSION_HELM }}.tgz oci://harbor.inovvati.com.br/template-helm-modelo
+      displayName: 'Push Helm Chart to Harbor'
