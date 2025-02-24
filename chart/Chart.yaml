@@ -1,11 +1,11 @@
 apiVersion: v2
-name: Nome-Projeto
+name: template-helm-modelo
 description: Helm chart para fazer o deploy do Projeto no Kubernetes
 type: application
 version: 0.0.0
 appVersion: 0.0.0
 keywords:
-  - Nome-Projeto
+  - template-helm-modelo
 maintainers:
   - name: Equipe DevOps Inovvati
     email: infraestrutura@inovvati.com.br
