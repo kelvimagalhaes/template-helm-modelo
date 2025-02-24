@@ -18,16 +18,19 @@ stages:
       fetchDepth: 1
       submodules: true
       persistCredentials: true
+
     - script: |
         git tag ${{ parameters.VERSION_HELM }}
         git push --tags
       displayName: 'Create and push tag'
       
+    # Empacota o Helm Chart dentro do diretório correto
     - script: |
-        cd chart
         helm package chart --version ${{ parameters.VERSION_HELM }}
+        ls -l
       displayName: 'Package Helm Chart'
-      
+
+    # Usa o nome correto do arquivo gerado para fazer o push
     - script: |
         helm push template-helm-modelo-${{ parameters.VERSION_HELM }}.tgz oci://harbor.inovvati.com.br/template-helm-modelo
       displayName: 'Push Helm Chart to Harbor'
