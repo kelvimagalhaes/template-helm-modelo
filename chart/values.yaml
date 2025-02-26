@@ -130,7 +130,7 @@ ingress:
 #              Valores para o PV                 #
 ##################################################
 pvs:
-  enable: true
+  enable: false
   pv:
     - name: nome-pv
       storage: 1Gi
@@ -148,7 +148,7 @@ pvs:
 #              Valores para o PVC                #
 ##################################################
 pvcs:
-  enable: true
+  enable: false
   pvc:
     - name: nome-pvc
       accessMode: ReadWriteOnce
