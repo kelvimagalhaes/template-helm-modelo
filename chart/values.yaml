@@ -3,7 +3,7 @@
 ##################################################
 
 aplicacao:
-  name: nome-projeto
+  name: "nome-projeto"
 
 deployment:
   enable: true
@@ -88,9 +88,9 @@ services:
       selector:
         app: nome-service
       ports:
-        protocol: TCP
-        port: ""
-        targetPort: ""
+        - protocol: TCP
+          port: 80
+          targetPort: 8080
 
 ##################################################
 #            Valores para o ingress              #
@@ -113,18 +113,6 @@ ingress:
             service:
               name: service-caminho1
               port: 8080
-        - path: /caminho2
-          pathType:
-            name: Prefix
-            service:
-              name: service-caminho2
-              port: 8081
-        - path: /caminho3
-          pathType:
-            name: Prefix
-            service:
-              name: service-caminho3
-              port: 8082
 
 ##################################################
 #              Valores para o PV                 #

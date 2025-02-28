@@ -9,8 +9,10 @@ spec:
   selector:
     app: {{ .selector.app }}
   ports:
-    - protocol: {{ .ports.protocol }}
-      port: {{ .ports.port }}
-      targetPort: {{ .ports.targetPort }}
+    {{- range .ports }}
+    - protocol: {{ .protocol }}
+      port: {{ .port }}
+      targetPort: {{ .targetPort }}
+    {{- end }}
 {{- end }}
 {{- end }}
