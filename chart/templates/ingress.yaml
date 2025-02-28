@@ -1,4 +1,3 @@
-
 {{- if .Values.ingress.enable }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -6,7 +5,7 @@ metadata:
   name: {{ .Values.aplicacao.name }}
   namespace: {{ .Release.Namespace }}
   annotations:
-    {{ if .Values.ingress.annotations.enable }}
+    {{- if .Values.ingress.annotations.enable }}
     {{- range .Values.ingress.annotations.annotations }}
     {{ .key }}: "{{ .value }}"
     {{- end }}
@@ -20,12 +19,12 @@ spec:
         paths:
           {{- range .paths }}
           - path: {{ .path }}
-            pathType: {{ .pathType.name }}
+            pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ .pathType.service.name }}
+                name: {{ .service.name }}
                 port:
-                  number: {{ .pathType.service.port }}
+                  number: {{ .service.port }}
           {{- end }}
     {{- end }}
 {{- end }}

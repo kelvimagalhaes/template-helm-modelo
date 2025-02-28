@@ -109,11 +109,10 @@ ingress:
     - host: dns.inovvati.corp
       paths:
         - path: /caminho1
-          pathType:
-            name: Prefix
-            service:
-              name: service-caminho1
-              port: 8080
+          pathType: Prefix
+          service:
+            name: service-caminho1
+            port: 8080
 
 ##################################################
 #              Valores para o PV                 #
