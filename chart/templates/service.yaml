@@ -6,6 +6,7 @@ kind: Service
 metadata:
   name: {{ .name }}
 spec:
+  type: {{ .type | default "ClusterIP" }}
   selector:
     app: {{ .selector.app }}
   ports:
