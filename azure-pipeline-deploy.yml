@@ -54,6 +54,6 @@ stages:
               chartType: 'FilePath'
               valueFile: ./devops/dev/values.yaml
               chartPath: './chart'
-              releaseName: 'template-helm-modelo'
+              releaseName: 'dev'
               arguments: --debug
             displayName: 'Deploy template modelo helm'
