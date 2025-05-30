@@ -82,8 +82,8 @@ stages:
                 volumes[0].type=persistentVolumeClaim
                 volumes[0].claimName=nome-pvc
 
-                services.enable=true
-                services.service[0].enabled=true
+                services.enable=false
+                services.service[0].enabled=false
                 services.service[0].name=api
                 services.service[0].type=ClusterIP
                 services.service[0].headless=false
@@ -94,14 +94,14 @@ stages:
                 services.service[0].ports[0].port=80
                 services.service[0].ports[0].targetPort=80
 
-                hpa.enable=true
+                hpa.enable=false
                 hpa.targetKind=Deployment
                 hpa.minReplicas=2
                 hpa.maxReplicas=10
                 hpa.metrics.cpu.enabled=true
                 hpa.metrics.cpu.averageUtilization=80
 
-                ingress.enable=true
+                ingress.enable=false
                 ingress.ingressClassName=nginx
                 ingress.annotations.enable=true
                 ingress.annotations.list[0].key=nginx.ingress.kubernetes.io/rewrite-target
