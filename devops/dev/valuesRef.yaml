@@ -100,8 +100,8 @@ hpa:
   targetKind: Deployment                 # Ou StatefulSet
   targetNameOverride: ""                # Opcional. Se vazio, usa .Chart.Name
 
-  minReplicas: 2
-  maxReplicas: 10
+  minReplicas: 1
+  maxReplicas: 5
 
   metrics:
     cpu:
