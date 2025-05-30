@@ -62,7 +62,8 @@ spec:
           {{- end }}
 
           {{- if .command.enable }}
-          command: {{ toJson .command.command }}
+          command: 
+            {{- toJson .command.command | nindent 12 }}
           {{- end }}
 
           {{- if .volumeMounts.enable }}
