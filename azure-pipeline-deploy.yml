@@ -32,7 +32,7 @@ stages:
           steps:
           - checkout: self 
           - checkout: template-helm-modelo
-            clean: true
+#            clean: true
 
 #          - task: CopyFiles@2
 #            inputs:
@@ -47,8 +47,8 @@ stages:
               namespace: 'homologacao'
               command: 'upgrade'
               chartType: 'FilePath'
-              valueFile: './chart/values.yaml'
-              chartPath: './chart/'
+              valueFile: './template-helm-modelo/chart/values.yaml'
+              chartPath: './template-helm-modelo/chart/'
               releaseName: 'template-helm-modelo'
               arguments: --debug
               overrideValues: |
