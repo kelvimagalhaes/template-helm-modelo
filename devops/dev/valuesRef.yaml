@@ -2,7 +2,7 @@ deployment:
   enable: true
   replicas: ${REPLICAS_PROJETO}
   containers:
-    - name: -dev
+    - name: ""
       image:
         name: ${DEPLOYMENT_IMAGE_PROJETO}
         tag: ${DEPLOYMENT_IMAGE_TAG}
