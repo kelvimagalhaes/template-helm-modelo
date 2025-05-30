@@ -2,7 +2,7 @@ deployment:
   enable: true
   replicas: ${REPLICAS_PROJETO}
   containers:
-    - name: ""
+    - name: "template-helm-modelo"
       image:
         name: ${DEPLOYMENT_IMAGE_PROJETO}
         tag: ${DEPLOYMENT_IMAGE_TAG}
