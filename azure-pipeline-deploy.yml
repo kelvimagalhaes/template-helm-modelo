@@ -47,10 +47,10 @@ stages:
               namespace: 'homologacao'
               command: 'upgrade'
               chartType: 'FilePath'
-              releaseName: 'template-helm-modelo'
-              chartPath: './chart'
               valueFile: './chart/values.yaml'
-              arguments: '--install --wait --debug'
+              chartPath: './chart'
+              releaseName: 'template-helm-modelo'
+              arguments: --debug
               overrideValues: |
                 deployment.enable=true
                 deployment.replicas=$(REPLICAS_PROJETO)
