@@ -47,8 +47,8 @@ stages:
               namespace: 'homologacao'
               command: 'upgrade'
               chartType: 'FilePath'
-              valueFile: './template-helm-modelo/chart/values.yaml'
-              chartPath: './template-helm-modelo/chart/'
+              valueFile: './chart/values.yaml'
+              chartPath: './chart/'
               releaseName: 'template-helm-modelo'
               arguments: --debug
               overrideValues: |
