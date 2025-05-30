@@ -6,13 +6,13 @@ resources:
       name: Infra-PSG/template-helm-modelo
       ref: refs/tags/2.6
 
-  pipelines:
-  - pipeline: build
-    source: nome-pipeline-build
-    trigger: 
-      branches:
-        include:
-          - master
+#  pipelines:
+#  - pipeline: build
+#    source: nome-pipeline-build
+#    trigger: 
+#      branches:
+#        include:
+#          - master
 
 stages:
 - stage: deploy_template_helm
