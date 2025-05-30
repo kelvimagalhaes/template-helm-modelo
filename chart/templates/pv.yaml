@@ -6,16 +6,20 @@ kind: PersistentVolume
 metadata:
   name: {{ .name }}
   labels:
-    app: {{ .labels.app  }}
+    {{- with .labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- else }}
+    app: {{ $.Chart.Name }}
+    {{- end }}
 spec:
   capacity:
     storage: {{ .storage }}
   accessModes:
     - {{ .accessMode }}
   storageClassName: {{ .storageClassName }}
+  persistentVolumeReclaimPolicy: {{ .reclaimPolicy | default "Retain" }}
   hostPath:
-    path: {{ .path }}
-  persistentVolumeReclaimPolicy: Retain
+    path: {{ .path | quote }}
   claimRef:
     name: {{ .claimRef.name }}
     namespace: {{ .claimRef.namespace }}

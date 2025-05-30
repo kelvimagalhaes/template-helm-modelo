@@ -2,7 +2,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.configMaps.name }}
+  name: {{ include "template-helm.fullname" . }}-configmap
+  labels:
+    {{- include "template-helm.labels" . | nindent 4 }}
 data:
 {{- range .Values.configMaps.items }}
   {{ .name }}: |-

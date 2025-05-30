@@ -4,7 +4,8 @@ resources:
     - repository: template-helm-modelo
       type: git
       name: Infra-PSG/template-helm-modelo
-      ref: refs/tags/2.3
+      ref: refs/tags/2.6
+
   pipelines:
   - pipeline: build
     source: nome-pipeline-build
@@ -14,16 +15,17 @@ resources:
           - master
 
 stages:
-- stage: deploy_projeto
+- stage: deploy_template_helm
   displayName: Deploy
   jobs:
-  - deployment: Deploy_PROJETO
-    displayName: Deploy PROD
+  - deployment: deploy_template_helm
+    displayName: deploy template helm
     dependsOn: []
     variables:
-    - group: LIBRARY
+    - group: TEMPLATE_HELM
+
     pool: Container-Cluster04
-    environment: 'ENVIRONMENT'
+    environment: 'TEMPLATE_HELM'
     strategy:
       runOnce:
         deploy:
@@ -31,11 +33,13 @@ stages:
           - checkout: self 
           - checkout: template-helm-modelo
             clean: true
+
           - task: CopyFiles@2
             inputs:
               SourceFolder: 'template-helm-modelo/chart/templates'
               Contents: '**'
-              TargetFolder: './repo-projeto/charts/templates'
+              TargetFolder: './template-helm-modelo/chart/templates'
+
           - task: HelmDeploy@0
             inputs:
               connectionType: 'Kubernetes Service Connection'
@@ -43,69 +47,118 @@ stages:
               namespace: 'homologacao'
               command: 'upgrade'
               chartType: 'FilePath'
-              valueFile: './repo-projeto/charts/values.yaml'
-              chartPath: './repo-projeto/charts/'
-              releaseName: 'nome-release'
+              valueFile: './template-helm-modelo/chart/values.yaml'
+              chartPath: './template-helm-modelo/chart/'
+              releaseName: 'template-helm-modelo'
               arguments: --debug
               overrideValues: |
                 deployment.enable=true
-                deployment.replicas="$(REPLICAS_PROJETO)"
-                deployment.containers[0].resources.requests.cpu="$(DEPLOYMENT_REQUEST_CPU)"
-                deployment.containers[0].resources.requests.memory="$(DEPLOYMENT_REQUEST_MEMORY)"
-                deployment.containers[0].resources.limits.cpu="$(DEPLOYMENT_LIMITS_CPU)"
-                deployment.containers[0].resources.limits.memory="$(DEPLOYMENT_LIMITS_MEMORY)"
-                deployment.containers[0].image.name="$(DEPLOYMENT_IMAGE_PROJETO)"
-                deployment.containers[0].image.tag="$(resources.pipeline.build.runName)"
+                deployment.replicas=$(REPLICAS_PROJETO)
+                deployment.containers[0].name=template-helm
+                deployment.containers[0].image.name=$(DEPLOYMENT_IMAGE_PROJETO)
+                deployment.containers[0].image.tag=$(resources.pipeline.build.runName)
                 deployment.containers[0].ports.containerPort=80
+                deployment.containers[0].resources.requests.cpu=200m
+                deployment.containers[0].resources.requests.memory=256Mi
+                deployment.containers[0].resources.limits.cpu=500m
+                deployment.containers[0].resources.limits.memory=512Mi
                 deployment.containers[0].envs.enable=true
-                deployment.containers[0].envFrom.enable=false
+                deployment.containers[0].envs.env[0].key=TZ
+                deployment.containers[0].envs.env[0].value=America/Campo_Grande
                 deployment.containers[0].command.enable=false
-                deployment.containers[0].imagePullSecrets.enable=true
-                deployment.containers[0].volumeMounts.enable=true
-                deployment.containers[0].volumeMounts.volumes[0].mountPath="(UPLOAD_PATH)"
-                nodeSelector.enable=false
-                tolerations.enable=false
-                volumes[3].enable=true
-                volumes[3].claimName="nome-volume-pvc"
+                deployment.containers[0].volumeMounts.enable=false
+                deployment.containers[0].volumeMounts.volumes[0].name=nome-pvc
+                deployment.containers[0].volumeMounts.volumes[0].mountPath=/mnt/data
+                deployment.containers[0].volumeMounts.volumes[0].readOnly=false
+                deployment.containers[0].imagePullSecrets.enable=false
+                deployment.containers[0].imagePullSecrets.secrets[0].name=registry-inovvati
+                deployment.containers[0].probes.enable=true
+                deployment.containers[0].probes.path=/
+                deployment.containers[0].probes.port=80
+                deployment.containers[0].probes.startupFailureThreshold=10
+
+                volumes[0].enable=false
+                volumes[0].name=nome-pvc
+                volumes[0].type=persistentVolumeClaim
+                volumes[0].claimName=nome-pvc
 
                 services.enable=true
-                services.service[0].name=nome-service
-                services.service[0].selector.app=nome-service
-                services.service[0].ports.protocol=TCP
-                services.service[0].ports.port=80
-                services.service[0].ports.targetPort=80
+                services.service[0].enabled=true
+                services.service[0].name=api
+                services.service[0].type=ClusterIP
+                services.service[0].headless=false
+                services.service[0].selector.app=template-helm
+                services.service[0].labels.tier=backend
+                services.service[0].ports[0].name=http
+                services.service[0].ports[0].protocol=TCP
+                services.service[0].ports[0].port=80
+                services.service[0].ports[0].targetPort=80
+
+                hpa.enable=true
+                hpa.targetKind=Deployment
+                hpa.minReplicas=2
+                hpa.maxReplicas=10
+                hpa.metrics.cpu.enabled=true
+                hpa.metrics.cpu.averageUtilization=80
 
                 ingress.enable=true
                 ingress.ingressClassName=nginx
-                ingress.annotations.enable=false
-                ingress.rules[0].name=dns.inovvati.corp
-                ingress.rules[0].path=/
-                ingress.rules[0].pathType.name=Prefix
-                ingress.rules[0].pathType.service.name=nome-service
-                ingress.rules[0].pathType.service.port=80
+                ingress.annotations.enable=true
+                ingress.annotations.list[0].key=nginx.ingress.kubernetes.io/rewrite-target
+                ingress.annotations.list[0].value=/$1
+                ingress.rules[0].host=template-helm.inovvati.corp
+                ingress.rules[0].paths[0].path=/
+                ingress.rules[0].paths[0].pathType=Prefix
+                ingress.rules[0].paths[0].service.name=api
+                ingress.rules[0].paths[0].service.port=80
 
-                pvs.enable=true
+                pvs.enable=false
                 pvs.pv[0].name=nome-pv
+                pvs.pv[0].storageClassName=hostpath
                 pvs.pv[0].storage=1Gi
                 pvs.pv[0].accessMode=ReadWriteOnce
-                pvs.pv[0].storageSize=1Gi
-                pvs.pv[0].storageClassName=hostpath
-                pvs.pv[0].path="$(VOLUME_FOLDER_PATH)"
+                pvs.pv[0].path=$(VOLUME_FOLDER_PATH)
+                pvs.pv[0].reclaimPolicy=Retain
                 pvs.pv[0].labels.app=nome-pv
                 pvs.pv[0].claimRef.name=nome-pvc
                 pvs.pv[0].claimRef.namespace=homologacao
-                
-                pvcs.enable=true
+
+                pvcs.enable=false
                 pvcs.pvc[0].name=nome-pvc
                 pvcs.pvc[0].accessMode=ReadWriteOnce
                 pvcs.pvc[0].storageSize=5Gi
                 pvcs.pvc[0].storageClassName=hostpath
-                pvcs.pvc[0].labels.app=nome-label
-                
+                pvcs.pvc[0].labels.app=nome-pvc
+
                 secrets.enable=false
-                
+                secrets.secret[0].name=nome-secret
+                secrets.secret[0].type=Opaque
+                secrets.secret[0].data.DB_PASSWORD=c2VuaGExMjM=
+                secrets.secret[0].data.EMAIL_PASSWORD=ZW1haWw=
+                secrets.secret[0].data.JASPER_PASS=amFzcGVy
+
                 configMaps.enable=false
+                configMaps.name=nome-configmap
+                configMaps.items[0].name=app.conf
+                configMaps.items[0].value="APP_MODE=production\nDEBUG=false"
 
                 job.enable=false
-            displayName: 'Deploy nome do projeto'
+                job.name=template-job
+                job.backoffLimit=1
+                job.restartPolicy=Never
+                job.ttlSecondsAfterFinished=3600
+                job.activeDeadlineSeconds=600
+                job.containers[0].name=job-container
+                job.containers[0].image.name=busybox
+                job.containers[0].image.tag=latest
+                job.containers[0].envs.enable=true
+                job.containers[0].envs.env[0].key=JOB_ENV
+                job.containers[0].envs.env[0].value=yes
+                job.containers[0].command.enable=true
+                job.containers[0].command.command[0]=/bin/sh
+                job.containers[0].command.command[1]=-c
+                job.containers[0].command.args=echo Hello Job
+                job.containers[0].imagePullSecrets.enable=true
+                job.containers[0].imagePullSecrets.secrets[0].name=registry-inovvati
+            displayName: 'Deploy template modelo helm'
 

@@ -1,0 +1,148 @@
+{{- if .Values.statefulset.enable }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "template-helm.fullname" . }}-statefulset
+  labels:
+    {{- include "template-helm.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "template-helm.fullname" . }}-headless
+  replicas: {{ .Values.deployment.replicas }}
+  selector:
+    matchLabels:
+      {{- include "template-helm.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "template-helm.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- if .Values.nodeSelector.enable }}
+      nodeSelector:
+        {{- range $key, $val := .Values.nodeSelector.labels }}
+        {{ $key }}: {{ $val | quote }}
+        {{- end }}
+      {{- end }}
+
+      {{- if .Values.tolerations.enable }}
+      tolerations:
+        {{- range .Values.tolerations.tolerations }}
+        - key: "{{ .key }}"
+          operator: "{{ .operator }}"
+          value: "{{ .value }}"
+          effect: "{{ .effect }}"
+        {{- end }}
+      {{- end }}
+
+      {{- if .Values.deployment.containers | first | dig "imagePullSecrets" "enable" false }}
+      imagePullSecrets:
+        {{- range .Values.deployment.containers | first | dig "imagePullSecrets" "secrets" }}
+        - name: {{ .name }}
+        {{- end }}
+      {{- end }}
+
+      containers:
+        {{- range .Values.deployment.containers }}
+        - name: {{ .name }}
+          image: {{ .image.name }}:{{ .image.tag }}
+          imagePullPolicy: Always
+          ports:
+            - containerPort: {{ .ports.containerPort }}
+
+          {{- if .envs.enable }}
+          env:
+            {{- range .envs.env }}
+            - name: {{ .key }}
+              value: {{ .value | quote }}
+            {{- end }}
+          {{- end }}
+
+          {{- if .command.enable }}
+          command: {{ toJson .command.command }}
+          {{- end }}
+
+          {{- if .volumeMounts.enable }}
+          volumeMounts:
+            {{- range .volumeMounts.volumes }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
+              readOnly: {{ .readOnly | default false }}
+            {{- end }}
+          {{- end }}
+
+          resources:
+            requests:
+              cpu: "{{ .resources.requests.cpu }}"
+              memory: "{{ .resources.requests.memory }}"
+            limits:
+              cpu: "{{ .resources.limits.cpu }}"
+              memory: "{{ .resources.limits.memory }}"
+
+          {{- if .probes.enable }}
+          startupProbe:
+            httpGet:
+              path: {{ .probes.path }}
+              port: {{ .probes.port }}
+            failureThreshold: {{ .probes.startupFailureThreshold | default 10 }}
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+
+          livenessProbe:
+            httpGet:
+              path: {{ .probes.path }}
+              port: {{ .probes.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: {{ .probes.path }}
+              port: {{ .probes.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+          {{- end }}
+        {{- end }}
+
+      volumes:
+        {{- range $volume := .Values.volumes }}
+        {{- if $volume.enable }}
+        - name: {{ $volume.name }}
+          {{- $type := $volume.type }}
+          {{- if eq $type "configMap" }}
+          configMap:
+            name: {{ $volume.configMapName }}
+          {{- else if eq $type "nfs" }}
+          nfs:
+            server: {{ $volume.server }}
+            path: {{ $volume.path }}
+          {{- else if eq $type "secret" }}
+          secret:
+            secretName: {{ $volume.secretName }}
+          {{- else if eq $type "hostPath" }}
+          hostPath:
+            path: {{ $volume.path }}
+          {{- end }}
+        {{- end }}
+        {{- end }}
+  volumeClaimTemplates:
+    {{- range $volume := .Values.volumes }}
+    {{- if and (eq $volume.type "persistentVolumeClaim") $volume.enable }}
+    - metadata:
+        name: {{ $volume.name }}
+        labels:
+          app.kubernetes.io/name: {{ $.Chart.Name }}
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: {{ default "standard" $volume.storageClassName }}
+        resources:
+          requests:
+            storage: 1Gi
+    {{- end }}
+    {{- end }}
+{{- end }}

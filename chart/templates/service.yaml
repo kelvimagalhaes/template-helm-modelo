@@ -1,20 +1,37 @@
 {{- if .Values.services.enable }}
 {{- range .Values.services.service }}
+{{- if .enabled | default true }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .name }}
+  name: {{ include "template-helm.fullname" $ }}-{{ .name }}
+  labels:
+    {{- include "template-helm.labels" $ | nindent 4 }}
+    {{- with .labels }}
+{{ toYaml . | nindent 4 }}
+    {{- end }}
+  annotations:
+    {{- with .annotations }}
+{{ toYaml . | nindent 4 }}
+    {{- end }}
 spec:
   type: {{ .type | default "ClusterIP" }}
+  {{- if .headless }}
+  clusterIP: None
+  {{- end }}
   selector:
-    app: {{ .selector.app }}
+    {{- include "template-helm.selectorLabels" $ | nindent 4 }}
+    {{- range $k, $v := .selector }}
+    {{ $k }}: {{ $v }}
+    {{- end }}
   ports:
     {{- range .ports }}
     - name: {{ .name }}
-      protocol: {{ .protocol }}
+      protocol: {{ .protocol | default "TCP" }}
       port: {{ .port }}
-      targetPort: {{ .targetPort }}
+      targetPort: {{ .targetPort | default .port }}
     {{- end }}
+{{- end }}
 {{- end }}
 {{- end }}

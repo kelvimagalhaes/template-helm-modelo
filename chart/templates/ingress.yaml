@@ -2,24 +2,26 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: {{ .Values.aplicacao.name }}
+  name: {{ include "template-helm.fullname" . }}-ingress
   namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "template-helm.labels" . | nindent 4 }}
+  {{- if .Values.ingress.annotations.enable }}
   annotations:
-    {{- if .Values.ingress.annotations.enable }}
-    {{- range .Values.ingress.annotations.annotations }}
+    {{- range .Values.ingress.annotations.list }}
     {{ .key }}: "{{ .value }}"
     {{- end }}
-    {{- end }}
+  {{- end }}
 spec:
-  ingressClassName: {{ .Values.ingress.ingressClassName }}
+  ingressClassName: {{ .Values.ingress.ingressClassName | quote }}
   rules:
     {{- range .Values.ingress.rules }}
-    - host: {{ .host }}
+    - host: {{ .host | quote }}
       http:
         paths:
           {{- range .paths }}
-          - path: {{ .path }}
-            pathType: {{ .pathType }}
+          - path: {{ .path | quote }}
+            pathType: {{ .pathType | default "Prefix" }}
             backend:
               service:
                 name: {{ .service.name }}
