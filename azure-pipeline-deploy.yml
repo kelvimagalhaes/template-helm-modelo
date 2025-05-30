@@ -31,7 +31,7 @@ stages:
         deploy:
           steps:
           - checkout: self 
-          - checkout: template-helm-modelo
+#          - checkout: template-helm-modelo
 #            clean: true
 
 #          - task: CopyFiles@2
