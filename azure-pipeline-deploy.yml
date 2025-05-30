@@ -30,7 +30,7 @@ stages:
       runOnce:
         deploy:
           steps:
-          - checkout: self 
+          - checkout: self
 #          - checkout: template-helm-modelo
 #            clean: true
 
@@ -39,7 +39,12 @@ stages:
 #              SourceFolder: 'template-helm-modelo/chart/templates'
 #              Contents: '**'
 #              TargetFolder: './template-helm-modelo/chart/templates'
-
+          - task: Bash@3
+            displayName: "Substituir variáveis no valuesRef"
+            inputs:
+              targetType: 'inline'
+              script: |
+                envsubst < devops/dev/valuesRef.yaml > devops/dev/values.yaml
           - task: HelmDeploy@0
             inputs:
               connectionType: 'Kubernetes Service Connection'
@@ -47,58 +52,8 @@ stages:
               namespace: 'homologacao'
               command: 'upgrade'
               chartType: 'FilePath'
-              valueFile: './chart/values.yaml'
+              valueFile: ./devops/dev/values.yaml
               chartPath: './chart'
               releaseName: 'template-helm-modelo'
               arguments: --debug
-              overrideValues: |
-                deployment.enable=true
-                deployment.replicas=$(REPLICAS_PROJETO)
-
-                deployment.containers[0].name=template-helm
-                deployment.containers[0].image.name=$(DEPLOYMENT_IMAGE_PROJETO)
-                deployment.containers[0].image.tag=$(DEPLOYMENT_IMAGE_TAG)
-                deployment.containers[0].ports.containerPort=80
-
-                deployment.containers[0].resources.requests.cpu=200m
-                deployment.containers[0].resources.requests.memory=256Mi
-                deployment.containers[0].resources.limits.cpu=500m
-                deployment.containers[0].resources.limits.memory=512Mi
-
-                deployment.containers[0].envs.enable=true
-                deployment.containers[0].envs.env[0].key=TZ
-                deployment.containers[0].envs.env[0].value=America/Campo_Grande
-
-                deployment.containers[0].command.enable=false
-                deployment.containers[0].command.command[0]=/bin/sh
-                deployment.containers[0].command.command[1]=-c
-                deployment.containers[0].command.command[2]=echo iniciado
-
-                deployment.containers[0].volumeMounts.enable=false
-                deployment.containers[0].volumeMounts.volumes[0].name=data-volume
-                deployment.containers[0].volumeMounts.volumes[0].mountPath=/mnt/data
-                deployment.containers[0].volumeMounts.volumes[0].readOnly=false
-
-                deployment.containers[0].imagePullSecrets.enable=false
-                deployment.containers[0].imagePullSecrets.secrets[0].name=registry-inovvati
-
-                deployment.containers[0].probes.enable=true
-                deployment.containers[0].probes.path=/
-                deployment.containers[0].probes.port=80
-                deployment.containers[0].probes.startupFailureThreshold=10
-
-                nodeSelector.enable=false
-                nodeSelector.labels.dedicated=node-padrao
-
-                tolerations.enable=false
-                tolerations.tolerations[0].key=dedicated
-                tolerations.tolerations[0].operator=Equal
-                tolerations.tolerations[0].value=infra
-                tolerations.tolerations[0].effect=NoSchedule
-
-                volumes[0].enable=false
-                volumes[0].name=data-volume
-                volumes[0].type=persistentVolumeClaim
-                volumes[0].claimName=nome-pvc
             displayName: 'Deploy template modelo helm'
-

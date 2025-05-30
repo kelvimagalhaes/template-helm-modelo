@@ -1,0 +1,62 @@
+deployment:
+  enable: true
+  replicas: ${REPLICAS_PROJETO}
+  containers:
+    - name: template-helm
+      image:
+        name: ${DEPLOYMENT_IMAGE_PROJETO}
+        tag: ${DEPLOYMENT_IMAGE_TAG}
+      ports:
+        containerPort: 80
+      resources:
+        requests:
+          cpu: 200m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+      envs:
+        enable: true
+        env:
+          - key: TZ
+            value: America/Campo_Grande
+      command:
+        enable: false
+        command:
+          - /bin/sh
+          - -c
+          - echo iniciado
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: data-volume
+            mountPath: /mnt/data
+            readOnly: false
+      imagePullSecrets:
+        enable: false
+        secrets:
+          - name: registry-inovvati
+      probes:
+        enable: true
+        path: /
+        port: 80
+        startupFailureThreshold: 10
+
+nodeSelector:
+  enable: false
+  labels:
+    dedicated: node-padrao
+
+tolerations:
+  enable: false
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: infra
+      effect: NoSchedule
+
+volumes:
+  - enable: false
+    name: data-volume
+    type: persistentVolumeClaim
+    claimName: nome-pvc
