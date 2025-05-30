@@ -1,10 +1,10 @@
 trigger: none
-resources:
-  repositories:
-    - repository: template-helm-modelo
-      type: git
-      name: Infra-PSG/template-helm-modelo
-      ref: refs/tags/2.6
+#resources:
+#  repositories:
+#    - repository: template-helm-modelo
+#      type: git
+#      name: Infra-PSG/template-helm-modelo
+#      ref: refs/tags/2.6
 
 #  pipelines:
 #  - pipeline: build
@@ -34,11 +34,11 @@ stages:
           - checkout: template-helm-modelo
             clean: true
 
-          - task: CopyFiles@2
-            inputs:
-              SourceFolder: 'template-helm-modelo/chart/templates'
-              Contents: '**'
-              TargetFolder: './template-helm-modelo/chart/templates'
+#          - task: CopyFiles@2
+#            inputs:
+#              SourceFolder: 'template-helm-modelo/chart/templates'
+#              Contents: '**'
+#              TargetFolder: './template-helm-modelo/chart/templates'
 
           - task: HelmDeploy@0
             inputs:
