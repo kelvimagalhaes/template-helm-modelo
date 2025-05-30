@@ -30,9 +30,9 @@ stages:
       runOnce:
         deploy:
           steps:
-#          - checkout: self 
-#          - checkout: template-helm-modelo
-#            clean: true
+          - checkout: self 
+          - checkout: template-helm-modelo
+            clean: true
 
 #          - task: CopyFiles@2
 #            inputs:
