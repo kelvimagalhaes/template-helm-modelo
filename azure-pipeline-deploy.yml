@@ -98,7 +98,7 @@ stages:
                 hpa.targetKind=Deployment
                 hpa.minReplicas=2
                 hpa.maxReplicas=10
-                hpa.metrics.cpu.enabled=true
+                hpa.metrics.cpu.enabled=false
                 hpa.metrics.cpu.averageUtilization=80
 
                 ingress.enable=false
@@ -151,14 +151,14 @@ stages:
                 job.containers[0].name=job-container
                 job.containers[0].image.name=busybox
                 job.containers[0].image.tag=latest
-                job.containers[0].envs.enable=true
+                job.containers[0].envs.enable=false
                 job.containers[0].envs.env[0].key=JOB_ENV
                 job.containers[0].envs.env[0].value=yes
-                job.containers[0].command.enable=true
+                job.containers[0].command.enable=false
                 job.containers[0].command.command[0]=/bin/sh
                 job.containers[0].command.command[1]=-c
                 job.containers[0].command.args=echo Hello Job
-                job.containers[0].imagePullSecrets.enable=true
+                job.containers[0].imagePullSecrets.enable=false
                 job.containers[0].imagePullSecrets.secrets[0].name=registry-inovvati
             displayName: 'Deploy template modelo helm'
 

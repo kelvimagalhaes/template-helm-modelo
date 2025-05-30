@@ -2,7 +2,7 @@
 #           Valores para o Deployment            #
 ##################################################
 deployment:
-  enable: true
+  enable: false
   replicas: 1
 
   containers:
@@ -24,7 +24,7 @@ deployment:
 
       # Environment variables
       envs:
-        enable: true
+        enable: false
         env:
           - key: TZ
             value: America/Campo_Grande
@@ -50,7 +50,7 @@ deployment:
 
       # Probes (health checks)
       probes:
-        enable: true
+        enable: false
         path: /
         port: 80
         startupFailureThreshold: 10  # tolerância para app subir
@@ -122,7 +122,7 @@ statefulset:
           memory: "512Mi"
 
       envs:
-        enable: true
+        enable: false
         env:
           - key: TZ
             value: America/Campo_Grande
@@ -144,7 +144,7 @@ statefulset:
           - name: registry-inovvati
 
       probes:
-        enable: true
+        enable: false
         path: /
         port: 80
         startupFailureThreshold: 10
@@ -152,7 +152,7 @@ statefulset:
   # PVCs criados automaticamente por pod via volumeClaimTemplates
   volumeClaims:
     - name: data
-      enable: true
+      enable: false
       storageClassName: longhorn
       accessModes: ["ReadWriteOnce"]
       storage: 1Gi
@@ -183,11 +183,11 @@ statefulset:
 #           Valores para o service               #
 ##################################################
 services:
-  enable: true
+  enable: false
 
   service:
     - name: api
-      enabled: true
+      enabled: false
 
       type: ClusterIP       # ClusterIP | NodePort | LoadBalancer
       headless: false         # Define clusterIP: None
@@ -210,7 +210,7 @@ services:
 #            Valores para o HPA                  #
 ##################################################
 hpa:
-  enable: true
+  enable: false
 
   targetKind: Deployment                 # Ou StatefulSet
   targetNameOverride: ""                # Opcional. Se vazio, usa .Chart.Name
@@ -220,7 +220,7 @@ hpa:
 
   metrics:
     cpu:
-      enabled: true
+      enabled: false
       averageUtilization: 80
 
     memory:
@@ -240,11 +240,11 @@ hpa:
 #            Valores para o ingress              #
 ##################################################
 ingress:
-  enable: true
+  enable: false
   ingressClassName: nginx
 
   annotations:
-    enable: true
+    enable: false
     list:
       - key: nginx.ingress.kubernetes.io/rewrite-target
         value: /$1
@@ -372,7 +372,7 @@ job:
         entrypoint: "/start.sh"
 
       imagePullSecrets:
-        enable: true
+        enable: false
         secrets:
           - name: registry-inovvati
 
@@ -402,6 +402,6 @@ job:
       type: hostPath
       path: "/data"
     - name: nome-pvc
-      enable: true
+      enable: false
       type: persistentVolumeClaim
       claimName: nome-pvc
