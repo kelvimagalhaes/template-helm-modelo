@@ -1,18 +1,14 @@
-{{- if .Values.deployment.enable }}
+{{- if .Values.statefulset.enable }}
+---
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
-  name: {{ include "template-helm.fullname" . }}
+  name: {{ include "template-helm.fullname" . }}-statefulset
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
 spec:
+  serviceName: {{ include "template-helm.fullname" . }}-headless
   replicas: {{ .Values.deployment.replicas }}
-  revisionHistoryLimit: 3
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxUnavailable: 25%
-      maxSurge: 25%
   selector:
     matchLabels:
       {{- include "template-helm.selectorLabels" . | nindent 6 }}
@@ -62,8 +58,7 @@ spec:
           {{- end }}
 
           {{- if .command.enable }}
-          command: 
-            {{- toJson .command.command | nindent 12 }}
+          command: {{ toJson .command.command }}
           {{- end }}
 
           {{- if .volumeMounts.enable }}
@@ -133,10 +128,22 @@ spec:
           {{- else if eq $type "hostPath" }}
           hostPath:
             path: {{ $volume.path }}
-          {{- else if eq $type "persistentVolumeClaim" }}
-          persistentVolumeClaim:
-            claimName: {{ $volume.claimName }}
           {{- end }}
         {{- end }}
         {{- end }}
+  volumeClaimTemplates:
+    {{- range $volume := .Values.volumes }}
+    {{- if and (eq $volume.type "persistentVolumeClaim") $volume.enable }}
+    - metadata:
+        name: {{ $volume.name }}
+        labels:
+          app.kubernetes.io/name: {{ $.Chart.Name }}
+      spec:
+        accessModes: [ "ReadWriteOnce" ]
+        storageClassName: {{ default "standard" $volume.storageClassName }}
+        resources:
+          requests:
+            storage: 1Gi
+    {{- end }}
+    {{- end }}
 {{- end }}

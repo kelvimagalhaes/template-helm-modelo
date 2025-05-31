@@ -1,4 +1,5 @@
 {{- if .Values.job.enable }}
+---
 apiVersion: batch/v1
 kind: Job
 metadata:

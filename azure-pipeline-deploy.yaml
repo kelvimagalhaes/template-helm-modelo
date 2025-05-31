@@ -43,9 +43,9 @@ stages:
           # --- [ Exemplo de cópia de arquivos Helm templates, se usados separadamente ] ---
           # - task: CopyFiles@2
           #   inputs:
-          #     SourceFolder: 'template-helm-modelo/chart/templates'
+          #     SourceFolder: 'template-helm-modelo/charts/templates'
           #     Contents: '**'
-          #     TargetFolder: './template-helm-modelo/chart/templates'
+          #     TargetFolder: './template-helm-modelo/charts/templates'
 
           - task: Bash@3
             displayName: "Substituir variáveis no valuesRef"
@@ -53,7 +53,7 @@ stages:
               targetType: 'inline'
               script: |
                 export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
-                envsubst < chart/valuesRef.yaml > chart/values.yaml
+                envsubst < charts/valuesRef.yaml > charts/values.yaml
           
           - task: HelmDeploy@0
             inputs:
@@ -62,7 +62,7 @@ stages:
               namespace: 'homologacao'                                     # Namespace de destino
               command: 'upgrade'                                           # Atualiza release existente ou instala nova
               chartType: 'FilePath'                                        # Tipo do chart
-              chartPath: './chart'                                         # Caminho do chart Helm
-              valueFile: ./chart/values.yaml                                # Arquivo de valores substituídos
+              chartPath: './charts'                                        # Caminho do chart Helm
+              valueFile: ./charts/values.yaml                                # Arquivo de valores substituídos
               releaseName: 'dev'                                           # Nome da release
               arguments: --debug                                           # Ativa saída detalhada para depuração
