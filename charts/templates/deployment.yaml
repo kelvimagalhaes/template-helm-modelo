@@ -47,18 +47,19 @@ spec:
       {{- end }}
 
       containers:
-        {{- range .Values.deployment.containers }}
-        - name: {{ .name }}
-          image: {{ .image.name }}:{{ .image.tag }}
+        {{- range $container := .Values.deployment.containers }}
+        - name: {{ $container.name }}
+          image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
           ports:
-            - containerPort: {{ .ports.containerPort }}
+            - containerPort: {{ $container.ports.containerPort }}
+          {{- if $container.envs.enable }}
 
-          {{- if .envs.enable }}
+          {{- if $container.envs.enable }}
           env:
-            {{- range .envs.env }}
-            - name: {{ .key }}
-              value: {{ .value | quote }}
+            {{- range $env := $container.envs.env }}
+            - name: {{ $env.key }}
+              value: {{ $env.value | quote }}
             {{- end }}
           {{- end }}
 
