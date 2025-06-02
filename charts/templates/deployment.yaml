@@ -39,10 +39,13 @@ spec:
         {{- end }}
       {{- end }}
 
-      {{- if .Values.deployment.containers | first | dig "imagePullSecrets" "enable" false }}
+      {{- $firstContainer := index .Values.deployment.containers 0 }}
+      {{- with $firstContainer.imagePullSecrets }}
+        {{- if and .enable .secrets }}
       imagePullSecrets:
-        {{- range .Values.deployment.containers | first | dig "imagePullSecrets" "secrets" }}
-        - name: {{ .name }}
+          {{- range $secret := .secrets }}
+          - name: {{ $secret.name }}
+          {{- end }}
         {{- end }}
       {{- end }}
 
