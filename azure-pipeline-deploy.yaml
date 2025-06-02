@@ -1,0 +1,68 @@
+
+# Desativa gatilho automático; execução será manual ou chamada por outra pipeline
+trigger: none
+
+# --- [ Recursos externos podem ser habilitados aqui, se necessário ] ---
+#resources:
+#  repositories:
+#    - repository: template-helm-modelo       # Repositório Helm modelo reutilizável
+#      type: git
+#      name: Infra-PSG/template-helm-modelo
+#      ref: refs/tags/3.0
+
+#  pipelines:
+#  - pipeline: build                          # Pipeline de build que gera a imagem
+#    source: nome-pipeline-build
+#    trigger: 
+#      branches:
+#        include:
+#          - master                          # Escopo de trigger para branch master
+
+stages:
+- stage: deploy_template_helm
+  displayName: Deploy
+  jobs:
+  - deployment: deploy_template_helm
+    displayName: deploy template helm
+    dependsOn: []
+    variables:
+    - group: TEMPLATE_HELM
+
+    pool: Container-Cluster04
+    environment: 'TEMPLATE_HELM'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: self
+
+          # --- [ Exemplo de como clonar um repositório de templates Helm, se necessário ] ---
+          #- checkout: template-helm-modelo
+          #  clean: true
+
+          # --- [ Exemplo de cópia de arquivos Helm templates, se usados separadamente ] ---
+          # - task: CopyFiles@2
+          #   inputs:
+          #     SourceFolder: 'template-helm-modelo/charts/templates'
+          #     Contents: '**'
+          #     TargetFolder: './template-helm-modelo/charts/templates'
+
+          - task: Bash@3
+            displayName: "Substituir variáveis no valuesRef"
+            inputs:
+              targetType: 'inline'
+              script: |
+                export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
+                envsubst < charts/valuesRef.yaml > charts/values.yaml
+          
+          - task: HelmDeploy@0
+            inputs:
+              connectionType: 'Kubernetes Service Connection'              # Tipo de conexão
+              kubernetesServiceConnection: 'Cluster-Kubernetes-Inovvati'   # Serviço conectado ao cluster
+              namespace: 'homologacao'                                     # Namespace de destino
+              command: 'upgrade'                                           # Atualiza release existente ou instala nova
+              chartType: 'FilePath'                                        # Tipo do chart
+              chartPath: './charts'                                        # Caminho do chart Helm
+              valueFile: ./charts/values.yaml                                # Arquivo de valores substituídos
+              releaseName: 'dev'                                           # Nome da release
+              arguments: --debug                                           # Ativa saída detalhada para depuração

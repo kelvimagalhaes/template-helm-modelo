@@ -6,7 +6,11 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .name }}
   labels:
-    app: {{ .labels.app }}
+    {{- with .labels }}
+    {{ toYaml . | nindent 4 }}
+    {{- else }}
+    app: {{ $.Chart.Name }}
+    {{- end }}
 spec:
   accessModes:
     - {{ .accessMode }}

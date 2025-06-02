@@ -1,0 +1,99 @@
+{{- if .Values.job.enable }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "template-helm.fullname" . }}-job
+  labels:
+    {{- include "template-helm.labels" . | nindent 4 }}
+spec:
+  backoffLimit: {{ .Values.job.backoffLimit }}
+  ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 3600 }}
+  activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds | default 600 }}
+  template:
+    metadata:
+      labels:
+        {{- include "template-helm.selectorLabels" . | nindent 8 }}
+    spec:
+      restartPolicy: {{ .Values.job.restartPolicy }}
+
+      {{- if .Values.job.containers | first | dig "imagePullSecrets" "enable" false }}
+      imagePullSecrets:
+        {{- range .Values.job.containers | first | dig "imagePullSecrets" "secrets" }}
+        - name: {{ .name }}
+        {{- end }}
+      {{- end }}
+
+      containers:
+        {{- range .Values.job.containers }}
+        - name: {{ .name }}
+          image: {{ .image.name }}:{{ .image.tag }}
+          imagePullPolicy: Always
+
+          {{- if .ports.containerPort }}
+          ports:
+            - containerPort: {{ .ports.containerPort }}
+          {{- end }}
+
+          {{- if .envs.enable }}
+          env:
+            {{- range .envs.env }}
+            - name: {{ .key }}
+              value: {{ .value | quote }}
+            {{- end }}
+          {{- end }}
+
+          {{- if .envFrom.enable }}
+          envFrom:
+            {{- range .envFrom.secretName }}
+            - secretRef:
+                name: {{ .name }}
+            {{- end }}
+          {{- end }}
+
+          {{- if .command.enable }}
+          command: {{ toJson .command.command }}
+          {{- if .command.args }}
+          args: {{ toJson .command.args }}
+          {{- end }}
+          {{- end }}
+
+          {{- if .entrypoint.enable }}
+          args: [{{ .entrypoint.entrypoint | quote }}]
+          {{- end }}
+
+          {{- if .volumeMounts.enable }}
+          volumeMounts:
+            {{- range .volumeMounts.volumes }}
+            - name: {{ .name }}
+              mountPath: {{ .mountPath }}
+              readOnly: {{ .readOnly | default false }}
+            {{- end }}
+          {{- end }}
+        {{- end }}
+
+      volumes:
+        {{- range $volume := .Values.job.volumes }}
+        {{- if $volume.enable }}
+        - name: {{ $volume.name }}
+          {{- $type := $volume.type }}
+          {{- if eq $type "configMap" }}
+          configMap:
+            name: {{ $volume.configMapName }}
+          {{- else if eq $type "nfs" }}
+          nfs:
+            server: {{ $volume.server }}
+            path: {{ $volume.path }}
+          {{- else if eq $type "secret" }}
+          secret:
+            secretName: {{ $volume.secretName }}
+          {{- else if eq $type "hostPath" }}
+          hostPath:
+            path: {{ $volume.path }}
+          {{- else if eq $type "persistentVolumeClaim" }}
+          persistentVolumeClaim:
+            claimName: {{ $volume.claimName }}
+          {{- end }}
+        {{- end }}
+        {{- end }}
+{{- end }}

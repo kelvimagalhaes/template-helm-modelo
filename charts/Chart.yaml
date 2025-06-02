@@ -1,0 +1,14 @@
+apiVersion: v2
+name: template-helm
+description: Helm chart para fazer o deploy do Projeto no Kubernetes
+type: application
+version: 0.0.1
+appVersion: 0.0.1
+keywords:
+  - template-helm
+maintainers:
+  - name: Equipe DevOps Inovvati
+    email: infraestrutura@inovvati.com.br
+    url: https://dns.inovvati.corp
+sources:
+  - https://dr34mt34m@dev.azure.com/dr34mt34m/Infra-PSG/_git/template-helm-modelo

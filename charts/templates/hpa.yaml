@@ -1,0 +1,42 @@
+{{- if .Values.hpa.enable }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ include "template-helm.fullname" . }}-hpa
+  labels:
+    {{- include "template-helm.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: {{ .Values.hpa.targetKind | default "Deployment" }}
+    name: {{ .Values.hpa.targetNameOverride | default (include "template-helm.fullname" .) }}
+  minReplicas: {{ .Values.hpa.minReplicas }}
+  maxReplicas: {{ .Values.hpa.maxReplicas }}
+  metrics:
+    {{- if .Values.hpa.metrics.cpu.enabled }}
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.hpa.metrics.cpu.averageUtilization }}
+    {{- end }}
+
+    {{- if .Values.hpa.metrics.memory.enabled }}
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.hpa.metrics.memory.averageUtilization }}
+    {{- end }}
+
+    {{- range .Values.hpa.metrics.custom }}
+    - type: {{ .type }}
+      metric:
+        {{- toYaml .metric | nindent 8 }}
+      target:
+        {{- toYaml .target | nindent 8 }}
+    {{- end }}
+{{- end }}

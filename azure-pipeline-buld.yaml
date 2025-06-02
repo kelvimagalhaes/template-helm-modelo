@@ -1,0 +1,68 @@
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+trigger:
+  branches:  
+    include: [ master ] 
+  paths:
+    exclude:
+      - azure-pipeline-build.yaml
+      - azure-pipeline-deploy.yaml
+
+# STAGE-01
+# Modelo command build e push separados
+stages:
+  - stage: build_template_helm_modelo
+    displayName: "build template helm modelo"
+    jobs:
+      - job: build_template_helm_modelo
+        displayName: "build template helm modelo"
+        pool:
+          name: Docker-Farm-Build-Linux
+        variables:
+          - group: TEMPLATE_HELM
+        steps:
+          - checkout: self  
+          - task: Docker@2
+            inputs:
+              containerRegistry: 'HarborInovvati'
+              repository: 'devops/template-helm-modelo'
+              command: 'build'
+              Dockerfile: './Dockerfile'
+              buildContext: './'
+              tags: |
+                $(Build.BuildNumber)
+                latest
+              arguments: |
+                --build-arg TEMPLATE_HELM_MODELO=$(TEMPLATE_HELM_MODELO)
+                --build-arg TEMPLATE_HELM_MODELO=$(TEMPLATE_HELM_MODELO)
+          - task: Docker@2
+            inputs:
+              containerRegistry: 'HarborInovvati'
+              repository: 'devops/template-helm-modelo'
+              command: 'push'
+              tags: |
+                $(Build.BuildNumber)
+                latest
+# STAGE-02
+# Modelo command build e push sjuntos
+  - stage: build_template_helm_modelo
+    displayName: "build template helm modelo"
+    jobs:
+      - job: build_template_helm_modelo
+        displayName: build_template_helm_modelo
+        pool:
+          name: Docker-Farm-Build-Linux
+        variables:
+          - group: TEMPLATE_HELM
+        steps:
+          - checkout: self  
+          - task: Docker@2
+            inputs:
+              containerRegistry: 'HarborInovvati'
+              repository: 'devops/template-helm-modelo'
+              command: 'buildAndPush'
+              Dockerfile: './Dockerfile'
+              buildContext: './'
+              tags: |
+                $(Build.BuildNumber)
+                latest
