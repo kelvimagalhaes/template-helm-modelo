@@ -53,7 +53,6 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: {{ $container.ports.containerPort }}
-          {{- if $container.envs.enable }}
 
           {{- if $container.envs.enable }}
           env:
@@ -63,42 +62,42 @@ spec:
             {{- end }}
           {{- end }}
 
-          {{- if .command.enable }}
+          {{- if $container.command.enable }}
           command: 
-            {{- toJson .command.command | nindent 12 }}
+            {{- toJson $container.command.command | nindent 12 }}
           {{- end }}
 
-          {{- if .volumeMounts.enable }}
+          {{- if $container.volumeMounts.enable }}
           volumeMounts:
-            {{- range .volumeMounts.volumes }}
-            - name: {{ .name }}
-              mountPath: {{ .mountPath }}
-              readOnly: {{ .readOnly | default false }}
+            {{- range $volumeMount := $container.volumeMounts.volumes }}
+            - name: {{ $volumeMount.name }}
+              mountPath: {{ $volumeMount.mountPath }}
+              readOnly: {{ $volumeMount.readOnly | default false }}
             {{- end }}
           {{- end }}
 
           resources:
             requests:
-              cpu: "{{ .resources.requests.cpu }}"
-              memory: "{{ .resources.requests.memory }}"
+              cpu: "{{ $container.resources.requests.cpu }}"
+              memory: "{{ $container.resources.requests.memory }}"
             limits:
-              cpu: "{{ .resources.limits.cpu }}"
-              memory: "{{ .resources.limits.memory }}"
+              cpu: "{{ $container.resources.limits.cpu }}"
+              memory: "{{ $container.resources.limits.memory }}"
 
-          {{- if .probes.enable }}
+          {{- if $container.probes.enable }}
           startupProbe:
             httpGet:
-              path: {{ .probes.path }}
-              port: {{ .probes.port }}
-            failureThreshold: {{ .probes.startupFailureThreshold | default 10 }}
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
             periodSeconds: 5
             timeoutSeconds: 1
             successThreshold: 1
 
           livenessProbe:
             httpGet:
-              path: {{ .probes.path }}
-              port: {{ .probes.port }}
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 1
@@ -107,8 +106,8 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: {{ .probes.path }}
-              port: {{ .probes.port }}
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 1
