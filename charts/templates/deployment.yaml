@@ -20,7 +20,7 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ .Values.services.service | first | dig "selector" "app" | quote }}
+        app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
       {{- if .Values.nodeSelector.enable }}
