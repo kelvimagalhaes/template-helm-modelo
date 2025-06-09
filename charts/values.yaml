@@ -1,3 +1,4 @@
+fullnameOverride: portal-api-inovvirtus-hom
 ##################################################
 #           Valores para o Deployment            #
 ##################################################
@@ -405,3 +406,7 @@ job:
       enable: false
       type: persistentVolumeClaim
       claimName: nome-pvc
+
+##################################################
+#            Recursos Desabilitados              #
+##################################################
