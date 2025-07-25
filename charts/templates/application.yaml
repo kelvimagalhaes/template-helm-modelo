@@ -3,11 +3,10 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: {{ .Values.application.name }}
+  name: {{ include "template-helm.fullname" . }}
   namespace: {{ .Values.application.namespace }}
   labels:
-    app.kubernetes.io/name: {{ .Values.application.name }}
-    app.kubernetes.io/managed-by: argocd
+    {{- include "template-helm.labels" . | nindent 4 }}
   annotations:
     generated-at: "{{ now }}"
 spec:
