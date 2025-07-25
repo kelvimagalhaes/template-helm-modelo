@@ -408,5 +408,29 @@ job:
       claimName: nome-pvc
 
 ##################################################
+#           Valores para o Aplication            #
+##################################################
+
+application:
+  enable: false
+  name: nome-application
+  namespace: argocd
+  project: default
+  repoURL: url-repo-gitops-https
+  targetRevision: HEAD
+  path: charts/{AMBIENTE}
+  valueFiles:
+    - values.yaml
+  destinationServer: https://kubernetes.default.svc
+  destinationNamespace: namespace-app
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+
+##################################################
 #            Recursos Desabilitados              #
 ##################################################

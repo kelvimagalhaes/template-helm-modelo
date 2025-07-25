@@ -1,3 +1,4 @@
+fullnameOverride: nome-projeto
 ##################################################
 #            Valores para o Deployment           #
 ##################################################
@@ -119,3 +120,30 @@ hpa:
     #   target:
     #     type: AverageValue
     #     averageValue: 100
+##################################################
+#            Recursos Desabilitados              #
+##################################################
+
+statefulset:
+  enable: false
+
+ingress:
+  enable: false
+
+pvs:
+  enable: false
+
+pvcs:
+  enable: false
+
+secrets:
+  enable: false
+
+configMaps:
+  enable: false
+
+job:
+  enable: false
+
+application:
+  enable: false

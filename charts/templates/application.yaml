@@ -1,0 +1,35 @@
+{{- if .Values.application.enable }}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: {{ .Values.application.name }}
+  namespace: {{ .Values.application.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Values.application.name }}
+    app.kubernetes.io/managed-by: argocd
+  annotations:
+    generated-at: "{{ now }}"
+spec:
+  project: {{ .Values.application.project }}
+  source:
+    repoURL: {{ .Values.application.repoURL }}
+    targetRevision: {{ .Values.application.targetRevision }}
+    path: {{ .Values.application.path }}
+    helm:
+      valueFiles:
+        {{- range .Values.application.valueFiles }}
+        - {{ . }}
+        {{- end }}
+  destination:
+    server: {{ .Values.application.destinationServer }}
+    namespace: {{ .Values.application.destinationNamespace }}
+  syncPolicy:
+    automated:
+      prune: {{ .Values.application.syncPolicy.automated.prune }}
+      selfHeal: {{ .Values.application.syncPolicy.automated.selfHeal }}
+    syncOptions:
+      {{- range .Values.application.syncPolicy.syncOptions }}
+      - {{ . }}
+      {{- end }}
+{{- end }}
