@@ -413,7 +413,6 @@ job:
 
 application:
   enable: false
-  name: nome-application
   namespace: argocd
   project: default
   repoURL: url-repo-gitops-https
