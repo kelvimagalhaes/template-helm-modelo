@@ -1,10 +1,11 @@
+# Sobrescrever o nome completo padrão do projeto (opcional)
 fullnameOverride: nome-projeto
 ##################################################
 #           Valores para o Deployment            #
 ##################################################
 deployment:
-  enable: false
-  replicas: 1
+  enable: false  # Altere para "true" para ativar o deployment
+  replicas: 1    # Número de réplicas do pod
 
   containers:
     - name: template-helm
@@ -23,19 +24,19 @@ deployment:
           cpu: "500m"
           memory: "512Mi"
 
-      # Environment variables
+      # Variáveis de ambiente
       envs:
-        enable: false
+        enable: false # true para ativar envs
         env:
           - key: TZ
             value: America/Campo_Grande
 
-      # Command override (disabled by default)
+      # Sobrescrever comando padrão (opcional)
       command:
         enable: false
         command: ["meu-comando"]
 
-      # Volume mounts (disabled by default)
+      # Montagens de volumes (opcional)
       volumeMounts:
         enable: false
         volumes:
@@ -43,24 +44,26 @@ deployment:
             mountPath: /mnt/data
             readOnly: false
 
-      # Image pull secrets (disabled by default)
+      # ImagePullSecrets (opcional, para imagens privadas)
       imagePullSecrets:
         enable: false
         secrets:
           - name: registry-inovvati
 
-      # Probes (health checks)
+      # Probes (verificação de integridade)
       probes:
         enable: false
         path: /
         port: 80
         startupFailureThreshold: 10  # tolerância para app subir
 
+# Seletor de Nodes (opcional, filtrar nós específicos)
 nodeSelector:
   enable: false
   labels:
     dedicated: nome-labels
 
+# Tolerations (opcional, tolerar certas taints nos nós)
 tolerations:
   enable: false
   tolerations:
@@ -70,27 +73,32 @@ tolerations:
       effect: "NoSchedule"
 
 volumes:
+  # Volume ConfigMap (arquivos de configuração)
   - name: nome-configmap
     enable: false
     type: configMap
     configMapName: nome-configmap
 
+  # Volume NFS (compartilhado entre pods)
   - name: application-nfs-volume
     enable: false
     type: nfs
     server: nfs.inovvati.corp
     path: /path
 
+  # Volume Secret (informações sensíveis)
   - name: my-secret
     enable: false
     type: secret
     secretName: my-secret
 
+  # Volume HostPath (diretório do host)
   - name: nome-hostpath
     enable: false
     type: hostPath
     path: /host/data
 
+  # Volume PVC (persistentVolumeClaim existente)
   - name: nome-pvc
     enable: false
     type: persistentVolumeClaim

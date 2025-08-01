@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "deployment") (default false .Values.deployment.enable) }}
+{{- if .Values.deployment.enable | default false }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -7,7 +7,7 @@ metadata:
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.deployment.replicas }}
+  replicas: {{ .Values.deployment.replicas | default 1 }}
   revisionHistoryLimit: 3
   strategy:
     type: RollingUpdate
@@ -23,16 +23,16 @@ spec:
         app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
-      {{- if .Values.nodeSelector.enable }}
+      {{- if .Values.nodeSelector.enable | default false }}
       nodeSelector:
-        {{- range $key, $val := .Values.nodeSelector.labels }}
+        {{- range $key, $val := .Values.nodeSelector.labels | default dict }}
         {{ $key }}: {{ $val | quote }}
         {{- end }}
       {{- end }}
 
-      {{- if .Values.tolerations.enable }}
+      {{- if .Values.tolerations.enable | default false }}
       tolerations:
-        {{- range .Values.tolerations.tolerations }}
+        {{- range .Values.tolerations.tolerations | default list }}
         - key: "{{ .key }}"
           operator: "{{ .operator }}"
           value: "{{ .value }}"
@@ -40,40 +40,42 @@ spec:
         {{- end }}
       {{- end }}
 
+      {{- if (gt (len .Values.deployment.containers) 0) }}
       {{- $firstContainer := index .Values.deployment.containers 0 }}
       {{- with $firstContainer.imagePullSecrets }}
-        {{- if and .enable .secrets }}
+        {{- if and (.enable | default false) (.secrets | default list) }}
       imagePullSecrets:
-          {{- range $secret := .secrets }}
+          {{- range $secret := .secrets | default list }}
           - name: {{ $secret.name }}
           {{- end }}
         {{- end }}
       {{- end }}
+      {{- end }}
 
       containers:
-        {{- range $container := .Values.deployment.containers }}
+        {{- range $container := .Values.deployment.containers | default list }}
         - name: {{ $container.name }}
           image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
           ports:
             - containerPort: {{ $container.ports.containerPort }}
 
-          {{- if $container.envs.enable }}
+          {{- if $container.envs.enable | default false }}
           env:
-            {{- range $env := $container.envs.env }}
+            {{- range $env := $container.envs.env | default list }}
             - name: {{ $env.key }}
               value: {{ $env.value | quote }}
             {{- end }}
           {{- end }}
 
-          {{- if $container.command.enable }}
+          {{- if $container.command.enable | default false }}
           command: 
             {{- toJson $container.command.command | nindent 12 }}
           {{- end }}
 
-          {{- if $container.volumeMounts.enable }}
+          {{- if $container.volumeMounts.enable | default false }}
           volumeMounts:
-            {{- range $volumeMount := $container.volumeMounts.volumes }}
+            {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
             - name: {{ $volumeMount.name }}
               mountPath: {{ $volumeMount.mountPath }}
               readOnly: {{ $volumeMount.readOnly | default false }}
@@ -88,7 +90,7 @@ spec:
               cpu: "{{ $container.resources.limits.cpu }}"
               memory: "{{ $container.resources.limits.memory }}"
 
-          {{- if $container.probes.enable }}
+          {{- if $container.probes.enable | default false }}
           startupProbe:
             httpGet:
               path: {{ $container.probes.path }}
@@ -120,9 +122,10 @@ spec:
           {{- end }}
         {{- end }}
 
+      # volumes são independentes dos containers existirem
       volumes:
-        {{- range $volume := .Values.volumes }}
-        {{- if $volume.enable }}
+        {{- range $volume := .Values.volumes | default list }}
+        {{- if $volume.enable | default false }}
         - name: {{ $volume.name }}
           {{- $type := $volume.type }}
           {{- if eq $type "configMap" }}
@@ -144,4 +147,5 @@ spec:
           {{- end }}
         {{- end }}
         {{- end }}
+
 {{- end }}
