@@ -68,9 +68,9 @@ spec:
             {{- end }}
           {{- end }}
 
-          {{- if $container.command.enable | default false }}
+          {{- if ($container.command | default dict).enable | default false }}
           command: 
-            {{- toJson $container.command.command | nindent 12 }}
+            {{- toJson ($container.command.command | default list) | nindent 12 }}
           {{- end }}
 
           {{- if $container.volumeMounts.enable | default false }}
