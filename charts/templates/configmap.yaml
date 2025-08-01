@@ -1,4 +1,4 @@
-{{- if .Values.configMaps.enable }}
+{{- if and (hasKey .Values "configMaps") (default false .Values.configMaps.enable) }}
 ---
 apiVersion: v1
 kind: ConfigMap

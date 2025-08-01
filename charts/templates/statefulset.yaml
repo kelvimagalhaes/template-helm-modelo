@@ -1,4 +1,4 @@
-{{- if .Values.statefulset.enable }}
+{{- if and (hasKey .Values "statefullset") (default false .Values.statefullset.enable) }}
 ---
 apiVersion: apps/v1
 kind: StatefulSet

@@ -1,4 +1,4 @@
-{{- if .Values.hpa.enable }}
+{{- if and (hasKey .Values "hpa") (default false .Values.hpa.enable) }}
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler

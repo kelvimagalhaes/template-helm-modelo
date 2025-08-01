@@ -1,4 +1,4 @@
-{{- if .Values.deployment.enable }}
+{{- if and (hasKey .Values "deployment") (default false .Values.deployment.enable) }}
 ---
 apiVersion: apps/v1
 kind: Deployment
