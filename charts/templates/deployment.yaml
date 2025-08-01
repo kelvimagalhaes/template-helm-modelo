@@ -23,14 +23,14 @@ spec:
         app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
-      {{- if .Values.nodeSelector.enable | default false }}
+      {{- if (.Values.nodeSelector | default dict).enable | default false }}
       nodeSelector:
-        {{- range $key, $val := .Values.nodeSelector.labels | default dict }}
+        {{- range $key, $val := (.Values.nodeSelector.labels | default dict) }}
         {{ $key }}: {{ $val | quote }}
         {{- end }}
       {{- end }}
 
-      {{- if .Values.tolerations.enable | default false }}
+      {{- if (.Values.tolerations | default dict).enable | default false }}
       tolerations:
         {{- range .Values.tolerations.tolerations | default list }}
         - key: "{{ .key }}"
