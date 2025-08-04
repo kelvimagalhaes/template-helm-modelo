@@ -110,7 +110,6 @@ volumes:
 statefulset:
   enable: false
   replicas: 1
-
   serviceName: template-helm-headless
 
   containers:
@@ -158,7 +157,7 @@ statefulset:
         port: 80
         startupFailureThreshold: 10
 
-  # PVCs criados automaticamente por pod via volumeClaimTemplates
+  # PVCs via volumeClaimTemplates
   volumeClaims:
     - name: data
       enable: false
@@ -166,27 +165,28 @@ statefulset:
       accessModes: ["ReadWriteOnce"]
       storage: 1Gi
 
-  volumes:
-    - name: config-volume
-      enable: false
-      type: configMap
-      configMapName: nome-configmap
+# volumes comuns ficam na raiz
+volumes:
+  - name: config-volume
+    enable: false
+    type: configMap
+    configMapName: nome-configmap
 
-    - name: nfs-volume
-      enable: false
-      type: nfs
-      server: nfs.inovvati.corp
-      path: /path
+  - name: nfs-volume
+    enable: false
+    type: nfs
+    server: nfs.inovvati.corp
+    path: /path
 
-    - name: secret-volume
-      enable: false
-      type: secret
-      secretName: my-secret
+  - name: secret-volume
+    enable: false
+    type: secret
+    secretName: my-secret
 
-    - name: local-volume
-      enable: false
-      type: hostPath
-      path: /host/data
+  - name: local-volume
+    enable: false
+    type: hostPath
+    path: /host/data
 
 ##################################################
 #           Valores para o service               #
@@ -344,12 +344,11 @@ configMaps:
 #           Valores para o job                  #
 ##################################################
 job:
-  enable: false
-  name: nome-job
-  backoffLimit: 1
-  restartPolicy: Never
-  ttlSecondsAfterFinished: 3600
-  activeDeadlineSeconds: 600
+  enable: false                           # Ativar/desativar o recurso Job
+  backoffLimit: 1                         # Número máximo de tentativas ao falhar
+  restartPolicy: Never                    # Política de reinicialização do Job (Never ou OnFailure)
+  ttlSecondsAfterFinished: 3600           # Tempo para remover o job após finalização
+  activeDeadlineSeconds: 600              # Tempo máximo permitido para execução
 
   containers:
     - name: nome-container
@@ -358,7 +357,15 @@ job:
         tag: "tag"
 
       ports:
-        containerPort: 8080  # ou deixe "" se não for usar
+        containerPort: 8080               # Porta do container, deixe vazio caso não utilize
+
+      resources:                          # Recomendado sempre declarar recursos!
+        requests:
+          cpu: "100m"
+          memory: "128Mi"
+        limits:
+          cpu: "250m"
+          memory: "256Mi"
 
       envs:
         enable: false
@@ -392,28 +399,32 @@ job:
             mountPath: /mnt/data
             readOnly: false
 
-  volumes:
-    - name: nome-projeto-pvc
-      enable: false
-      type: configMap
-      configMapName: nome-projeto-configmap
-    - name: nfs-volume
-      enable: false
-      type: nfs
-      server: nfs.example.com
-      path: /path/to/nfs
-    - name: my-secret
-      enable: false
-      type: secret
-      secretName: my-secret
-    - name: nome-projeto-pvc
-      enable: false
-      type: hostPath
-      path: "/data"
-    - name: nome-pvc
-      enable: false
-      type: persistentVolumeClaim
-      claimName: nome-pvc
+volumes:
+  - name: nome-configmap-volume
+    enable: false
+    type: configMap
+    configMapName: nome-projeto-configmap
+
+  - name: nfs-volume
+    enable: false
+    type: nfs
+    server: nfs.example.com
+    path: /path/to/nfs
+
+  - name: my-secret
+    enable: false
+    type: secret
+    secretName: my-secret
+
+  - name: nome-hostpath-volume
+    enable: false
+    type: hostPath
+    path: "/data"
+
+  - name: nome-pvc-volume
+    enable: false
+    type: persistentVolumeClaim
+    claimName: nome-pvc
 
 ##################################################
 #           Valores para o Aplication            #

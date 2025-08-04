@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "job") (default false .Values.job.enable) }}
+{{- if (.Values.job | default dict).enable | default false }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -7,74 +7,139 @@ metadata:
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
 spec:
-  backoffLimit: {{ .Values.job.backoffLimit }}
+  backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
   ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 3600 }}
   activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds | default 600 }}
   template:
     metadata:
       labels:
+        app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
-      restartPolicy: {{ .Values.job.restartPolicy }}
+      restartPolicy: {{ .Values.job.restartPolicy | default "Never" }}
 
-      {{- if .Values.job.containers | first | dig "imagePullSecrets" "enable" false }}
+      {{- if (gt (len (.Values.job.containers | default list)) 0) }}
+      {{- $firstContainer := index .Values.job.containers 0 }}
+      {{- with ($firstContainer.imagePullSecrets | default dict) }}
+        {{- if (.enable | default false) }}
       imagePullSecrets:
-        {{- range .Values.job.containers | first | dig "imagePullSecrets" "secrets" }}
-        - name: {{ .name }}
+          {{- range .secrets | default list }}
+          - name: {{ .name }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+      {{- end }}
+
+      {{- if (.Values.nodeSelector | default dict).enable | default false }}
+      nodeSelector:
+        {{- range $key, $val := (.Values.nodeSelector.labels | default dict) }}
+        {{ $key }}: {{ $val | quote }}
+        {{- end }}
+      {{- end }}
+
+      {{- if (.Values.tolerations | default dict).enable | default false }}
+      tolerations:
+        {{- range .Values.tolerations.tolerations | default list }}
+        - key: "{{ .key }}"
+          operator: "{{ .operator }}"
+          value: "{{ .value }}"
+          effect: "{{ .effect }}"
         {{- end }}
       {{- end }}
 
       containers:
-        {{- range .Values.job.containers }}
-        - name: {{ .name }}
-          image: {{ .image.name }}:{{ .image.tag }}
+        {{- range $container := .Values.job.containers | default list }}
+        - name: {{ $container.name }}
+          image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
 
-          {{- if .ports.containerPort }}
+          {{- with ($container.ports.containerPort | default nil) }}
           ports:
-            - containerPort: {{ .ports.containerPort }}
+            - containerPort: {{ . }}
           {{- end }}
 
-          {{- if .envs.enable }}
+          {{- if ($container.envs | default dict).enable | default false }}
           env:
-            {{- range .envs.env }}
-            - name: {{ .key }}
-              value: {{ .value | quote }}
+            {{- range $env := ($container.envs.env | default list) }}
+            - name: {{ $env.key }}
+              value: {{ $env.value | quote }}
             {{- end }}
           {{- end }}
 
-          {{- if .envFrom.enable }}
+          {{- if ($container.envFrom | default dict).enable | default false }}
           envFrom:
-            {{- range .envFrom.secretName }}
+            {{- range ($container.envFrom.secretName | default list) }}
             - secretRef:
                 name: {{ .name }}
             {{- end }}
           {{- end }}
 
-          {{- if .command.enable }}
-          command: {{ toJson .command.command }}
-          {{- if .command.args }}
-          args: {{ toJson .command.args }}
-          {{- end }}
-          {{- end }}
-
-          {{- if .entrypoint.enable }}
-          args: [{{ .entrypoint.entrypoint | quote }}]
-          {{- end }}
-
-          {{- if .volumeMounts.enable }}
-          volumeMounts:
-            {{- range .volumeMounts.volumes }}
-            - name: {{ .name }}
-              mountPath: {{ .mountPath }}
-              readOnly: {{ .readOnly | default false }}
+          {{- if ($container.command | default dict).enable | default false }}
+          command: 
+            {{- toJson ($container.command.command | default list) | nindent 12 }}
+            {{- with ($container.command.args | default nil) }}
+          args: 
+            {{- toJson . | nindent 12 }}
             {{- end }}
           {{- end }}
+
+          {{- if ($container.entrypoint | default dict).enable | default false }}
+          args: [{{ $container.entrypoint.entrypoint | quote }}]
+          {{- end }}
+
+          {{- if ($container.volumeMounts | default dict).enable | default false }}
+          volumeMounts:
+            {{- range $volumeMount := ($container.volumeMounts.volumes | default list) }}
+            - name: {{ $volumeMount.name }}
+              mountPath: {{ $volumeMount.mountPath }}
+              readOnly: {{ $volumeMount.readOnly | default false }}
+            {{- end }}
+          {{- end }}
+
+          resources:
+            requests:
+              cpu: "{{ $container.resources.requests.cpu }}"
+              memory: "{{ $container.resources.requests.memory }}"
+            limits:
+              cpu: "{{ $container.resources.limits.cpu }}"
+              memory: "{{ $container.resources.limits.memory }}"
+
+          {{- if ($container.probes | default dict).enable | default false }}
+          startupProbe:
+            httpGet:
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+
+          livenessProbe:
+            httpGet:
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+          {{- end }}
+
         {{- end }}
 
       volumes:
-        {{- range $volume := .Values.job.volumes }}
-        {{- if $volume.enable }}
+        {{- range $volume := .Values.volumes | default list }}
+        {{- if $volume.enable | default false }}
         - name: {{ $volume.name }}
           {{- $type := $volume.type }}
           {{- if eq $type "configMap" }}
@@ -96,4 +161,5 @@ spec:
           {{- end }}
         {{- end }}
         {{- end }}
+
 {{- end }}

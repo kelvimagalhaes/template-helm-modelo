@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "ingress") (default false .Values.ingress.enable) }}
+{{- if .Values.ingress.enable | default false }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -7,7 +7,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
-  {{- if .Values.ingress.annotations.enable }}
+  {{- if (.Values.ingress | default dict).enable | default false }}
   annotations:
     {{- range .Values.ingress.annotations.list }}
     {{ .key }}: "{{ .value }}"

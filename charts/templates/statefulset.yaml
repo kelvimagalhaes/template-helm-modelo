@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "statefullset") (default false .Values.statefullset.enable) }}
+{{- if .Values.statefulset.enable | default false }}
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -8,25 +8,26 @@ metadata:
     {{- include "template-helm.labels" . | nindent 4 }}
 spec:
   serviceName: {{ include "template-helm.fullname" . }}-headless
-  replicas: {{ .Values.deployment.replicas }}
+  replicas: {{ .Values.statefulset.replicas | default 1 }}
   selector:
     matchLabels:
       {{- include "template-helm.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
+        app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
-      {{- if .Values.nodeSelector.enable }}
+      {{- if (.Values.nodeSelector | default dict).enable | default false }}
       nodeSelector:
-        {{- range $key, $val := .Values.nodeSelector.labels }}
+        {{- range $key, $val := (.Values.nodeSelector.labels | default dict) }}
         {{ $key }}: {{ $val | quote }}
         {{- end }}
       {{- end }}
 
-      {{- if .Values.tolerations.enable }}
+      {{- if (.Values.tolerations | default dict).enable | default false }}
       tolerations:
-        {{- range .Values.tolerations.tolerations }}
+        {{- range .Values.tolerations.tolerations | default list }}
         - key: "{{ .key }}"
           operator: "{{ .operator }}"
           value: "{{ .value }}"
@@ -34,64 +35,70 @@ spec:
         {{- end }}
       {{- end }}
 
-      {{- if .Values.deployment.containers | first | dig "imagePullSecrets" "enable" false }}
+      {{- if (gt (len .Values.statefulset.containers) 0) }}
+      {{- $firstContainer := index .Values.statefulset.containers 0 }}
+      {{- with $firstContainer.imagePullSecrets }}
+        {{- if and (.enable | default false) (.secrets | default list) }}
       imagePullSecrets:
-        {{- range .Values.deployment.containers | first | dig "imagePullSecrets" "secrets" }}
-        - name: {{ .name }}
+          {{- range .secrets | default list }}
+          - name: {{ .name }}
+          {{- end }}
         {{- end }}
+      {{- end }}
       {{- end }}
 
       containers:
-        {{- range .Values.deployment.containers }}
-        - name: {{ .name }}
-          image: {{ .image.name }}:{{ .image.tag }}
+        {{- range $container := .Values.statefulset.containers | default list }}
+        - name: {{ $container.name }}
+          image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
           ports:
-            - containerPort: {{ .ports.containerPort }}
+            - containerPort: {{ $container.ports.containerPort }}
 
-          {{- if .envs.enable }}
+          {{- if ($container.envs | default dict).enable | default false }}
           env:
-            {{- range .envs.env }}
-            - name: {{ .key }}
-              value: {{ .value | quote }}
+            {{- range $env := $container.envs.env | default list }}
+            - name: {{ $env.key }}
+              value: {{ $env.value | quote }}
             {{- end }}
           {{- end }}
 
-          {{- if .command.enable }}
-          command: {{ toJson .command.command }}
+          {{- if ($container.command | default dict).enable | default false }}
+          command: 
+            {{- toJson ($container.command.command | default list) | nindent 12 }}
           {{- end }}
 
-          {{- if .volumeMounts.enable }}
+          {{- if ($container.volumeMounts | default dict).enable | default false }}
           volumeMounts:
-            {{- range .volumeMounts.volumes }}
-            - name: {{ .name }}
-              mountPath: {{ .mountPath }}
-              readOnly: {{ .readOnly | default false }}
+            {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
+            - name: {{ $volumeMount.name }}
+              mountPath: {{ $volumeMount.mountPath }}
+              readOnly: {{ $volumeMount.readOnly | default false }}
             {{- end }}
           {{- end }}
 
           resources:
             requests:
-              cpu: "{{ .resources.requests.cpu }}"
-              memory: "{{ .resources.requests.memory }}"
+              cpu: "{{ $container.resources.requests.cpu }}"
+              memory: "{{ $container.resources.requests.memory }}"
             limits:
-              cpu: "{{ .resources.limits.cpu }}"
-              memory: "{{ .resources.limits.memory }}"
+              cpu: "{{ $container.resources.limits.cpu }}"
+              memory: "{{ $container.resources.limits.memory }}"
 
-          {{- if .probes.enable }}
+          {{- if ($container.probes | default dict).enable | default false }}
           startupProbe:
             httpGet:
-              path: {{ .probes.path }}
-              port: {{ .probes.port }}
-            failureThreshold: {{ .probes.startupFailureThreshold | default 10 }}
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
             periodSeconds: 5
             timeoutSeconds: 1
             successThreshold: 1
 
           livenessProbe:
             httpGet:
-              path: {{ .probes.path }}
-              port: {{ .probes.port }}
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 1
@@ -100,8 +107,8 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: {{ .probes.path }}
-              port: {{ .probes.port }}
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
             initialDelaySeconds: 5
             periodSeconds: 5
             timeoutSeconds: 1
@@ -111,8 +118,8 @@ spec:
         {{- end }}
 
       volumes:
-        {{- range $volume := .Values.volumes }}
-        {{- if $volume.enable }}
+        {{- range $volume := .Values.volumes | default list }}
+        {{- if and $volume.enable (ne $volume.type "persistentVolumeClaim") }}
         - name: {{ $volume.name }}
           {{- $type := $volume.type }}
           {{- if eq $type "configMap" }}
@@ -131,19 +138,21 @@ spec:
           {{- end }}
         {{- end }}
         {{- end }}
+
   volumeClaimTemplates:
-    {{- range $volume := .Values.volumes }}
-    {{- if and (eq $volume.type "persistentVolumeClaim") $volume.enable }}
+    {{- range $volume := .Values.volumes | default list }}
+    {{- if and (eq $volume.type "persistentVolumeClaim") ($volume.enable | default false) }}
     - metadata:
         name: {{ $volume.name }}
         labels:
-          app.kubernetes.io/name: {{ $.Chart.Name }}
+          {{- include "template-helm.labels" $ | nindent 10 }}
       spec:
-        accessModes: [ "ReadWriteOnce" ]
-        storageClassName: {{ default "standard" $volume.storageClassName }}
+        accessModes: [ "{{ $volume.accessMode | default "ReadWriteOnce" }}" ]
+        storageClassName: "{{ $volume.storageClassName | default "standard" }}"
         resources:
           requests:
-            storage: 1Gi
+            storage: "{{ $volume.storage | default "1Gi" }}"
     {{- end }}
     {{- end }}
+
 {{- end }}

@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "application") (default false .Values.application.enable) }}
+{{- if .Values.application.enable | default false }}
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application

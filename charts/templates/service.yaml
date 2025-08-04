@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "services") (default false .Values.services.enable) }}
+{{- if .Values.services.enable | default false }}
 {{- range .Values.services.service }}
 {{- if .enabled | default true }}
 ---

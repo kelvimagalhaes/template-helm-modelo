@@ -1,4 +1,4 @@
-{{- if and (hasKey .Values "pvs") (default false .Values.pvs.enable) }}
+{{- if .Values.pvs.enable | default false }}
 {{- range .Values.pvs.pv }}
 ---
 apiVersion: v1
