@@ -1,4 +1,4 @@
-{{- if .Values.statefulset.enable | default false }}
+{{- if (.Values.statefulset | default dict).enable | default false }}
 ---
 apiVersion: apps/v1
 kind: StatefulSet
