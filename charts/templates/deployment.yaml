@@ -1,4 +1,4 @@
-{{- if .Values.deployment.enable | default false }}
+{{- if (.Values.deployment | default dict).enable | default false }}
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -1,4 +1,4 @@
-{{- if .Values.application.enable | default false }}
+{{- if (.Values.application | default dict).enable | default false }}
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application

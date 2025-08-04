@@ -1,4 +1,4 @@
-{{- if .Values.configMaps.enable | default false }}
+{{- if (.Values.configMaps | default dict).enable | default false }}
 ---
 apiVersion: v1
 kind: ConfigMap
