@@ -73,7 +73,7 @@ spec:
             {{- toJson ($container.command.command | default list) | nindent 12 }}
           {{- end }}
 
-          {{- if $container.volumeMounts.enable | default false }}
+          {{- if and (hasKey $container "volumeMounts") ($container.volumeMounts.enable | default false) }}
           volumeMounts:
             {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
             - name: {{ $volumeMount.name }}

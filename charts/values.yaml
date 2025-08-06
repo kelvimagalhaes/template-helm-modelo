@@ -195,7 +195,7 @@ services:
   enable: false
 
   service:
-    - name: api
+    - name: service
       enabled: false
 
       type: ClusterIP       # ClusterIP | NodePort | LoadBalancer
