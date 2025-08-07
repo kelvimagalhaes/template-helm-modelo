@@ -29,8 +29,3 @@ stages:
         helm package chart --version ${{ parameters.VERSION_HELM }}
         ls -l
       displayName: 'Package Helm Chart'
-
-    # Usa o nome correto do arquivo gerado para fazer o push
-    - script: |
-        helm push template-helm-modelo-${{ parameters.VERSION_HELM }}.tgz oci://harbor.inovvati.com.br/template-helm-modelo
-      displayName: 'Push Helm Chart to Harbor'
