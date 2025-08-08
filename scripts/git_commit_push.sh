@@ -11,11 +11,6 @@ echo "[✔] Configurando Git..."
 git config user.email "infra@inovvati.com.br"
 git config user.name "Azure DevOps Pipeline"
 
-echo "[✔] Atualizando branch master..."
-git fetch origin master
-git checkout master
-git pull origin master
-
 echo "[✔] Adicionando arquivos: $FILES_TO_COMMIT"
 git add $FILES_TO_COMMIT
 
