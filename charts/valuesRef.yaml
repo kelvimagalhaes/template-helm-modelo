@@ -4,12 +4,12 @@ fullnameOverride: nome-projeto
 ##################################################
 deployment:
   enable: true
-  replicas: ${REPLICAS_PROJETO}
+  replicas: "${REPLICAS_PROJETO}"
   containers:
     - name: "template-helm-modelo"
       image:
-        name: ${DEPLOYMENT_IMAGE_PROJETO}
-        tag: ${DEPLOYMENT_IMAGE_TAG}
+        name: "${DEPLOYMENT_IMAGE_PROJETO}"
+        tag: "${DEPLOYMENT_IMAGE_TAG}"
       ports:
         containerPort: 80
       resources:

@@ -11,7 +11,7 @@ deployment:
     - name: template-helm
       image:
         name: httpd
-        tag: latest
+        tag: "${DEPLOYMENT_IMAGE_TAG}"
 
       ports:
         containerPort: 80
@@ -30,6 +30,9 @@ deployment:
         env:
           - key: TZ
             value: America/Campo_Grande
+          # Custom VARS
+
+          # Close Custom
 
       # Sobrescrever comando padrão (opcional)
       command:
