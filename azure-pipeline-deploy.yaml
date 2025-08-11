@@ -98,7 +98,7 @@ stages:
               targetType: 'inline'
               script: |
                 set -e
-                export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
+                #export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
 
                 TEMPLATE_FILE="$(Pipeline.Workspace)/$(Build.Repository.Name)-devops/charts/infra/valuesRef.yaml"
                 OUTPUT_FILE="$(Pipeline.Workspace)/$(Build.Repository.Name)-devops/charts/infra/values.yaml"
