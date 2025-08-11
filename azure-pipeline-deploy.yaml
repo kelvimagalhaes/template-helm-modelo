@@ -28,10 +28,10 @@ stages:
     displayName: deploy template helm
     dependsOn: []
     variables:
-    - group: DEVOPS
-    - group: TEMPLATE_HELM
-    - name: AZURE_LIBRARY_NAME
-      value: 'TEMPLATE_HELM'
+      - group: DEVOPS
+      - group: TEMPLATE_HELM
+      - name: AZURE_LIBRARY_NAME
+        value: 'TEMPLATE_HELM'
 
     pool: Docker-Farm-Build-Linux
     environment: 'Time-TEMPLATE_HELM'
@@ -87,7 +87,7 @@ stages:
                 "10"
 
           - task: ShellScript@2
-            displayName: "subistituir bloco de key envs no values.yaml"
+            displayName: "substituir bloco de key envs no values.yaml"
             inputs:
               #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/replace_block_between_markers.sh'
