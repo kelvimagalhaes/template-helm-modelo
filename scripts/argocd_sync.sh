@@ -17,24 +17,17 @@ INSECURE=false
 shift || true
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --timeout)
-      TIMEOUT="${2:-300}"; shift 2;;
-    --timeout=*)
-      TIMEOUT="${1#*=}"; shift;;
-    --prune)
-      PRUNE="${2:-false}"; shift 2;;
-    --prune=*)
-      PRUNE="${1#*=}"; shift;;
-    --dry-run|--dryrun)
-      DRYRUN="${2:-false}"; shift 2;;
-    --dry-run=*|--dryrun=*)
-      DRYRUN="${1#*=}"; shift;;
-    --insecure)
-      INSECURE=true; shift;;
+    --timeout)            TIMEOUT="${2:-300}"; shift 2;;
+    --timeout=*)          TIMEOUT="${1#*=}";  shift;;
+    --prune)              PRUNE="${2:-false}"; shift 2;;
+    --prune=*)            PRUNE="${1#*=}";     shift;;
+    --dry-run|--dryrun)   DRYRUN="${2:-false}"; shift 2;;
+    --dry-run=*|--dryrun=*) DRYRUN="${1#*=}";   shift;;
+    --insecure)           INSECURE=true; shift;;
     --help|-h)
-      echo "Uso: $0 <app> [--timeout N] [--prune true|false] [--dry-run true|false] [--insecure]"; exit 0;;
-    *)
-      echo "⚠️  Opção desconhecida: $1"; exit 2;;
+      echo "Uso: $0 <app> [--timeout N] [--prune true|false] [--dry-run true|false] [--insecure]"
+      exit 0;;
+    *) echo "⚠️  Opção desconhecida: $1"; exit 2;;
   esac
 done
 
@@ -57,7 +50,7 @@ fi
 # ---- deps
 for bin in curl jq; do
   command -v "$bin" >/dev/null 2>&1 || { echo "❌ Dependência ausente: $bin"; exit 2; }
-end
+done
 
 CURL_K=""
 $INSECURE && CURL_K="-k"
@@ -66,7 +59,7 @@ echo " Endpoint: ${ARGOCD_SERVER}/api/v1/applications/${APP_NAME}/sync"
 echo "  Timeout: ${TIMEOUT}s | prune=${PRUNE} | dryRun=${DRYRUN}"
 
 # ---- teste rápido de conectividade
-echo " Testando conectividade..."
+echo "🔍 Testando conectividade..."
 if ! curl -sS $CURL_K -I "${ARGOCD_SERVER}" >/dev/null; then
   echo "❌ Não foi possível conectar em ${ARGOCD_SERVER}"
   exit 1
@@ -110,9 +103,8 @@ while true; do
     exit 0
   fi
 
-  # se houver erro de condição, mostre (sem abortar imediatamente; deixa tentar até o timeout)
   if [[ -n "$COND_MSG" ]]; then
-    echo "    Última condição: $COND_MSG"
+    echo "     Última condição: $COND_MSG"
   fi
 
   sleep "$SLEEP"
