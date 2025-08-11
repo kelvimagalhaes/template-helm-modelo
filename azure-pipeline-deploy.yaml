@@ -68,7 +68,8 @@ stages:
           - task: CopyFiles@2
             displayName: "copiar templates helm para repositório de devops"
             inputs:
-              SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
+              #SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
+              SourceFolder: '$(Build.SourcesDirectory)/template-helm-modelo/charts/templates'
               Contents: '**'
               TargetFolder: '$(Pipeline.Workspace)/template-helm-modelo-devops/charts/infra/templates'
               OverWrite: true
