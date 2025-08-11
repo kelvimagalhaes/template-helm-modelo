@@ -33,23 +33,23 @@ done
 
 # ---- validações básicas
 if [[ -z "${APP_NAME}" ]]; then
-  echo "❌ Uso: $0 <application-name> [--timeout 300] [--prune=false] [--dry-run=false] [--insecure]"
+  echo " Uso: $0 <application-name> [--timeout 300] [--prune=false] [--dry-run=false] [--insecure]"
   exit 2
 fi
 
 if [[ -z "${ARGOCD_SERVER:-}" ]]; then
-  echo "❌ VAR não definida: ARGOCD_SERVER (ex.: https://argocd.app.inovvati.corp)"
+  echo " VAR não definida: ARGOCD_SERVER (ex.: https://argocd.app.inovvati.corp)"
   exit 2
 fi
 
 if [[ -z "${ARGOCD_AUTH_TOKEN:-}" ]]; then
-  echo "❌ VAR não definida: ARGOCD_AUTH_TOKEN (Bearer token do ArgoCD)"
+  echo " VAR não definida: ARGOCD_AUTH_TOKEN (Bearer token do ArgoCD)"
   exit 2
 fi
 
 # ---- deps
 for bin in curl jq; do
-  command -v "$bin" >/dev/null 2>&1 || { echo "❌ Dependência ausente: $bin"; exit 2; }
+  command -v "$bin" >/dev/null 2>&1 || { echo " Dependência ausente: $bin"; exit 2; }
 done
 
 CURL_K=""
@@ -59,9 +59,9 @@ echo " Endpoint: ${ARGOCD_SERVER}/api/v1/applications/${APP_NAME}/sync"
 echo "  Timeout: ${TIMEOUT}s | prune=${PRUNE} | dryRun=${DRYRUN}"
 
 # ---- teste rápido de conectividade
-echo "🔍 Testando conectividade..."
+echo "Testando conectividade..."
 if ! curl -sS $CURL_K -I "${ARGOCD_SERVER}" >/dev/null; then
-  echo "❌ Não foi possível conectar em ${ARGOCD_SERVER}"
+  echo " Não foi possível conectar em ${ARGOCD_SERVER}"
   exit 1
 fi
 
@@ -74,7 +74,7 @@ HTTP_CODE=$(curl -sS $CURL_K -w "%{http_code}" -o /dev/null -X POST \
   "${ARGOCD_SERVER}/api/v1/applications/${APP_NAME}/sync")
 
 if [[ "$HTTP_CODE" != "200" ]]; then
-  echo "❌ ArgoCD retornou HTTP ${HTTP_CODE} ao disparar sync"
+  echo " ArgoCD retornou HTTP ${HTTP_CODE} ao disparar sync"
   exit 1
 fi
 echo "✅ Sync acionado (HTTP 200). Aguardando ficar Synced/Healthy..."
@@ -86,7 +86,7 @@ SLEEP=5
 while true; do
   NOW=$(date +%s)
   if (( NOW > DEADLINE )); then
-    echo "❌ Timeout de ${TIMEOUT}s aguardando Synced/Healthy."
+    echo " Timeout de ${TIMEOUT}s aguardando Synced/Healthy."
     exit 1
   fi
 
