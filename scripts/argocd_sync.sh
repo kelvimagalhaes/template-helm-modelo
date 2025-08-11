@@ -17,11 +17,24 @@ INSECURE=false
 shift || true
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --timeout) TIMEOUT="${2:-300}"; shift 2 ;;
-    --prune)   PRUNE="${2:-false}"; shift 2 ;;
-    --dry-run|--dryrun) DRYRUN="${2:-false}"; shift 2 ;;
-    --insecure) INSECURE=true; shift ;;
-    *) echo "⚠️  Opção desconhecida: $1"; exit 2 ;;
+    --timeout)
+      TIMEOUT="${2:-300}"; shift 2;;
+    --timeout=*)
+      TIMEOUT="${1#*=}"; shift;;
+    --prune)
+      PRUNE="${2:-false}"; shift 2;;
+    --prune=*)
+      PRUNE="${1#*=}"; shift;;
+    --dry-run|--dryrun)
+      DRYRUN="${2:-false}"; shift 2;;
+    --dry-run=*|--dryrun=*)
+      DRYRUN="${1#*=}"; shift;;
+    --insecure)
+      INSECURE=true; shift;;
+    --help|-h)
+      echo "Uso: $0 <app> [--timeout N] [--prune true|false] [--dry-run true|false] [--insecure]"; exit 0;;
+    *)
+      echo "⚠️  Opção desconhecida: $1"; exit 2;;
   esac
 done
 
