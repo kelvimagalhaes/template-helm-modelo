@@ -14,9 +14,9 @@ resources:
       ref: refs/heads/master
       workspaceRepo: true
 
-  pipelines:
-  - pipeline: build                          # Pipeline de build que gera a imagem
-    source: template-helm-modelo-build
+#  pipelines:
+#  - pipeline: build                          # Pipeline de build que gera a imagem
+#    source: template-helm-modelo-build
 
 # deploy hom template helm modelo
 stages:
