@@ -77,7 +77,8 @@ stages:
           - task: ShellScript@2
             displayName: "Obter variaveis de ambiente dinamicamente"
             inputs:
-              scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
+              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
+              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
               args: >
                 "$(AZURE_LIBRARY_NAME)"
                 "$(AZ_PERSONAL_TOKEN_AZURE_DEVOPS)"
@@ -88,7 +89,8 @@ stages:
           - task: ShellScript@2
             displayName: "subistituir bloco de key envs no values.yaml"
             inputs:
-              scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/replace_block_between_markers.sh'
+              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/replace_block_between_markers.sh'
+              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               args: >
                 "$(AZURE_LIBRARY_NAME).vars"
                 "$(Pipeline.Workspace)/$(Build.Repository.Name)-devops/charts/infra/valuesRef.yaml"
@@ -109,7 +111,8 @@ stages:
           - task: ShellScript@2
             displayName: "executar commit e push via script"
             inputs:
-              scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/git_commit_push.sh'
+              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/git_commit_push.sh'
+              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/git_commit_push.sh'
               args: >
                 "$(Pipeline.Workspace)/$(Build.Repository.Name)-devops"
                 "charts/infra/templates charts/infra/values.yaml"
@@ -119,7 +122,8 @@ stages:
             displayName: "Sincronizar aplicação no Argo CD e validar status"
             continueOnError: true
             inputs:
-              scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/argocd_sync.sh'
+              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/argocd_sync.sh'
+              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/argocd_sync.sh'
               args: >
                 template-helm-modelo
                 --timeout 300
