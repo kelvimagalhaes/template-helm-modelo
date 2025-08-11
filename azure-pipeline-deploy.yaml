@@ -2,30 +2,27 @@
 # Desativa gatilho automático; execução será manual ou chamada por outra pipeline
 trigger: none
 
-# --- [ Recursos externos podem ser habilitados aqui, se necessário ] ---
-#resources:
-#  repositories:
-#    - repository: template-helm-modelo       # Repositório Helm modelo reutilizável
-#      type: git
-#      name: Infra-PSG/template-helm-modelo
-#      ref: refs/tags/3.0.1
-#    - repository: template-helm-modelo-devops  # Repositório Helm modelo Area DevOps
-#      type: git
-#      name: DEVOPS/template-helm-modelo-devops
-#      ref: refs/heads/master
-#      workspaceRepo: true
+resources:
+  repositories:
+    - repository: template-helm-modelo       # Repositório Helm modelo reutilizável
+      type: git
+      name: Infra-PSG/template-helm-modelo
+      ref: refs/tags/3.0.1
+    - repository: template-helm-modelo-devops  # Repositório Helm modelo Area DevOps
+      type: git
+      name: DEVOPS/template-helm-modelo-devops
+      ref: refs/heads/master
+      workspaceRepo: true
 
-#  pipelines:
-#  - pipeline: build                          # Pipeline de build que gera a imagem
-#    source: nome-pipeline-build
-#    trigger: 
-#      branches:
-#        include:
-#          - master                          # Escopo de trigger para branch master
+  pipelines:
+  - pipeline: build                          # Pipeline de build que gera a imagem
+    source: template-helm-modelo-build
 
+# deploy hom template helm modelo
 stages:
 - stage: deploy_template_helm
-  displayName: Deploy
+  dependsOn: []
+  displayName: deploy template helm
   jobs:
   - deployment: deploy_template_helm
     displayName: deploy template helm
@@ -36,8 +33,8 @@ stages:
     - name: AZURE_LIBRARY_NAME
       value: 'TEMPLATE_HELM'
 
-    pool: Container-Cluster04
-    environment: 'TEMPLATE_HELM'
+    pool: Docker-Farm-Build-Linux
+    environment: 'Time-TEMPLATE_HELM'
     strategy:
       runOnce:
         deploy:
@@ -46,20 +43,35 @@ stages:
             clean: true
             persistCredentials: true
 
-          # --- [ Exemplo de como clonar um repositório de templates Helm, se necessário ] ---
-          #- checkout: template-helm-modelo
-          #  clean: true
-          #  persistCredentials: true
-          #  fetchDepth: 0
+          - checkout: template-helm-modelo
+            clean: true
+            persistCredentials: true
+            fetchDepth: 0
 
-          # --- [ Exemplo de cópia de arquivos Helm templates, se usados separadamente ] ---
-          #- task: CopyFiles@2
-          #  displayName: "copiar templates helm para repositório de devops"
-          #  inputs:
-          #    SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
-          #    Contents: '**'
-          #    TargetFolder: '$(Pipeline.Workspace)/template-helm-modelo-devops/charts/infra/templates'
-          #    OverWrite: true
+          - checkout: template-helm-modelo-devops
+            path: template-helm-modelo-devops
+            clean: true
+            persistCredentials: true
+            fetchDepth: 0
+
+          - script: |
+              git reset --hard HEAD
+              git clean -fd
+
+              git fetch origin master
+              git checkout -B master origin/master
+
+              git pull origin master
+            workingDirectory: $(Pipeline.Workspace)/$(Build.Repository.Name)-devops
+            displayName: 'Limpar alterações locais e atualizar branch'
+
+          - task: CopyFiles@2
+            displayName: "copiar templates helm para repositório de devops"
+            inputs:
+              SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
+              Contents: '**'
+              TargetFolder: '$(Pipeline.Workspace)/template-helm-modelo-devops/charts/infra/templates'
+              OverWrite: true
 
           - task: ShellScript@2
             displayName: "Obter variaveis de ambiente dinamicamente"
@@ -102,19 +114,14 @@ stages:
                 "charts/infra/templates charts/infra/values.yaml"
                 "chore: update values.yaml, templates e application.yaml - build $(Build.BuildNumber)"
 
-          - script: |
-              response=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-                -H "Authorization: Bearer $(ARGOCD_AUTH_TOKEN)" \
-                -H "Content-Type: application/json" \
-                -d '{"applicationName": "template-helm-modelo", "syncOptions": ["Prune=false", "DryRun=false"]}' \
-                "$(ARGOCD_SERVER)/api/v1/applications/template-helm-modelo/sync")
-
-              # Verifica o status HTTP
-              if [ "$response" -eq 200 ]; then
-                echo "Aplicação sincronizada com sucesso!"
-              else
-                echo "Erro: Status inesperado do webhook Argo CD! Código HTTP: $response"
-                exit 1
-              fi
-            displayName: 'Sincronizar aplicação no Argo CD via webhook e validar status'
+          - task: ShellScript@2
+            displayName: "Sincronizar aplicação no Argo CD e validar status"
             continueOnError: true
+            inputs:
+              scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/argocd_sync.sh'
+              args: >
+                template-helm-modelo
+                --timeout 300
+                --prune=false
+                --dry-run=false
+                --insecure
