@@ -45,7 +45,7 @@ stages:
             persistCredentials: true
 
           - checkout: template-helm-modelo
-            path: template-helm-modelo
+            #path: template-helm-modelo
             clean: true
             persistCredentials: true
             fetchDepth: 0
