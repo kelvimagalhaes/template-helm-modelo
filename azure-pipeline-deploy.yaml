@@ -17,6 +17,7 @@ resources:
 #  pipelines:
 #  - pipeline: build                          # Pipeline de build que gera a imagem
 #    source: template-helm-modelo-build
+#    trigger: true
 
 # deploy hom template helm modelo
 stages:
