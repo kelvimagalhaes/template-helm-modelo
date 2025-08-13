@@ -135,3 +135,23 @@ stages:
                 --prune=false
                 --dry-run=false
                 --insecure
+
+
+- stage: run_nginx_container
+  displayName: "Pull e Run Nginx"
+  dependsOn: []
+  jobs:
+    - job: run_nginx
+      displayName: "Executar Nginx"
+      pool:
+        name: Docker-Farm-Build-Linux
+        demands:
+          - Agent.Name -equals PSGS0126
+      steps:
+        - script: |
+            echo "Fazendo pull da imagem nginx:latest"
+            docker pull nginx:latest
+
+            echo "Rodando container nginx em background na porta 8080"
+            docker run -d --name meu-nginx -p 8080:80 nginx:latest
+          displayName: "Pull e Run Nginx"
