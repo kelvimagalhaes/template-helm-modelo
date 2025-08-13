@@ -37,7 +37,7 @@ stages:
     pool:
       name: Docker-Farm-Build-Linux
       demands:
-        - Agent.Name -equals PSGS0126
+        - Agent.Name -equals PSGS0059
     environment: 'Time-TEMPLATE_HELM'
     strategy:
       runOnce:
@@ -146,7 +146,7 @@ stages:
       pool:
         name: Docker-Farm-Build-Linux
         demands:
-          - Agent.Name -equals PSGS0126
+          - Agent.Name -equals PSGS0059
       steps:
         - script: |
             echo "Fazendo pull da imagem nginx:latest"
