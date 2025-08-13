@@ -47,6 +47,12 @@ deployment:
             mountPath: /mnt/data
             readOnly: false
 
+          # Se existir Configmap o será tratado com subPath  
+          - name: zabbix-temperatura-configmap
+            mountPath: /etc/config.yml
+            subPath: config.yml
+            readOnly: false
+
       # ImagePullSecrets (opcional, para imagens privadas)
       imagePullSecrets:
         enable: false

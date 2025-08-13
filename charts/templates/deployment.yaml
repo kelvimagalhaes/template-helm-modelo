@@ -78,6 +78,12 @@ spec:
             {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
             - name: {{ $volumeMount.name }}
               mountPath: {{ $volumeMount.mountPath }}
+              {{- if $volumeMount.subPath }}
+              subPath: {{ $volumeMount.subPath }}
+              {{- end }}
+              {{- if $volumeMount.subPathExpr }}
+              subPathExpr: {{ $volumeMount.subPathExpr | quote }}
+              {{- end }}
               readOnly: {{ $volumeMount.readOnly | default false }}
             {{- end }}
           {{- end }}
