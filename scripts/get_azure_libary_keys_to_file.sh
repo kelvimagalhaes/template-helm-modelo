@@ -39,11 +39,15 @@ JSON_VARS=$(curl -s -u :$PERSONAL_TOKEN_AZURE_DEVOPS \
   | jq -r '.variables')
 
 OUTPUT_FILE="${LIBRARY_NAME}.vars"
+OUTPUT_KEYS_FILE="${LIBRARY_NAME}.keys"
 
 # Extrai todas as chaves do JSON e escreve no formato KEY: ${KEY} com espaçamento
 echo "$JSON_VARS" | jq -r 'keys[]' | while read -r key; do
   echo "$(SPACING $SPACING)- key: ${key}" >> "$OUTPUT_FILE"
   echo "$(SPACING $SPACING)  value: \"\${${key}}\"" >> "$OUTPUT_FILE"
+done
+echo "$JSON_VARS" | jq -r 'keys[]' | while read -r key; do
+  echo "${key}" >> "$OUTPUT_KEYS_FILE"
 done
 
 echo "Arquivo gerado : $OUTPUT_FILE"
