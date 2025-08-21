@@ -46,9 +46,9 @@ echo "$JSON_VARS" | jq -r 'keys[]' | while read -r key; do
   echo "$(SPACING $SPACING)- key: ${key}" >> "$OUTPUT_FILE"
   echo "$(SPACING $SPACING)  value: \"\${${key}}\"" >> "$OUTPUT_FILE"
 done
-echo "$JSON_VARS" | jq -r 'keys[]' | while read -r key; do
-  echo "${key}" >> "$OUTPUT_KEYS_FILE"
-done
+# Apenas secrets no .keys
+echo "$JSON_VARS" | jq -r 'to_entries[] | select(.value.isSecret == true) | .key' >> "$OUTPUT_KEYS_FILE"
+
 
 echo "Arquivo gerado : $OUTPUT_FILE"
 echo "Caminho absoluto: $(realpath "$OUTPUT_FILE")"
