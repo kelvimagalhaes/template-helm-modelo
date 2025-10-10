@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://dr34mt34m@dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
+    repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
     targetRevision: HEAD
     path: charts/infra
     helm:
