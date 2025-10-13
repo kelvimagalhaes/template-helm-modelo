@@ -23,14 +23,5 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{- define "template-helm.selectorApp" -}}
-{{- if and .Values.services (hasKey .Values.services "service") -}}
-  {{- $service := index .Values.services.service 0 | default dict -}}
-  {{- if and $service (hasKey $service "selector") (hasKey $service.selector "app") -}}
-{{ $service.selector.app | quote }}
-  {{- else -}}
-{{ .Chart.Name | quote }}
-  {{- end -}}
-{{- else -}}
-{{ .Chart.Name | quote }}
-{{- end -}}
+{{- index (index .Values.services.service 0).selector "app" | quote -}}
 {{- end }}
