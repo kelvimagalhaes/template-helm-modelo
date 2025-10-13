@@ -1,0 +1,169 @@
+{{- if (.Values.cronjob | default dict).enable | default false }}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "template-helm.fullname" . }}-cron
+  labels:
+    {{- include "template-helm.labels" . | nindent 4 }}
+spec:
+  schedule: "{{ .Values.cronjob.schedule | default "0 * * * *" }}"
+  concurrencyPolicy: {{ .Values.cronjob.concurrencyPolicy | default "Forbid" }}
+  successfulJobsHistoryLimit: {{ .Values.cronjob.successfulJobsHistoryLimit | default 3 }}
+  failedJobsHistoryLimit: {{ .Values.cronjob.failedJobsHistoryLimit | default 1 }}
+  jobTemplate:
+    spec:
+      backoffLimit: {{ .Values.cronjob.backoffLimit | default 3 }}
+      ttlSecondsAfterFinished: {{ .Values.cronjob.ttlSecondsAfterFinished | default 3600 }}
+      activeDeadlineSeconds: {{ .Values.cronjob.activeDeadlineSeconds | default 600 }}
+      template:
+        metadata:
+          labels:
+            app: {{ include "template-helm.selectorApp" . }}
+            {{- include "template-helm.selectorLabels" . | nindent 12 }}
+        spec:
+          restartPolicy: {{ .Values.cronjob.restartPolicy | default "Never" }}
+
+          {{- if (gt (len (.Values.cronjob.containers | default list)) 0) }}
+          {{- $firstContainer := index .Values.cronjob.containers 0 }}
+          {{- with ($firstContainer.imagePullSecrets | default dict) }}
+            {{- if (.enable | default false) }}
+          imagePullSecrets:
+              {{- range .secrets | default list }}
+              - name: {{ .name }}
+              {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- end }}
+
+          {{- if (.Values.nodeSelector | default dict).enable | default false }}
+          nodeSelector:
+            {{- range $key, $val := (.Values.nodeSelector.labels | default dict) }}
+            {{ $key }}: {{ $val | quote }}
+            {{- end }}
+          {{- end }}
+
+          {{- if (.Values.tolerations | default dict).enable | default false }}
+          tolerations:
+            {{- range .Values.tolerations.tolerations | default list }}
+            - key: "{{ .key }}"
+              operator: "{{ .operator }}"
+              value: "{{ .value }}"
+              effect: "{{ .effect }}"
+            {{- end }}
+          {{- end }}
+
+          containers:
+            {{- range $container := .Values.cronjob.containers | default list }}
+            - name: {{ $container.name }}
+              image: {{ $container.image.name }}:{{ $container.image.tag }}
+              imagePullPolicy: Always
+
+              {{- with ($container.ports.containerPort | default nil) }}
+              ports:
+                - containerPort: {{ . }}
+              {{- end }}
+
+              {{- if ($container.envs | default dict).enable | default false }}
+              env:
+                {{- range $env := ($container.envs.env | default list) }}
+                - name: {{ $env.key }}
+                  value: {{ $env.value | quote }}
+                {{- end }}
+              {{- end }}
+
+              {{- if ($container.envFrom | default dict).enable | default false }}
+              envFrom:
+                {{- range ($container.envFrom.secretName | default list) }}
+                - secretRef:
+                    name: {{ .name }}
+                {{- end }}
+              {{- end }}
+
+              {{- if ($container.command | default dict).enable | default false }}
+              command: 
+                {{- toJson ($container.command.command | default list) | nindent 16 }}
+                {{- with ($container.command.args | default nil) }}
+              args: 
+                {{- toJson . | nindent 16 }}
+                {{- end }}
+              {{- end }}
+
+              {{- if ($container.entrypoint | default dict).enable | default false }}
+              args: [{{ $container.entrypoint.entrypoint | quote }}]
+              {{- end }}
+
+              {{- if ($container.volumeMounts | default dict).enable | default false }}
+              volumeMounts:
+                {{- range $volumeMount := ($container.volumeMounts.volumes | default list) }}
+                - name: {{ $volumeMount.name }}
+                  mountPath: {{ $volumeMount.mountPath }}
+                  readOnly: {{ $volumeMount.readOnly | default false }}
+                {{- end }}
+              {{- end }}
+
+              resources:
+                requests:
+                  cpu: "{{ $container.resources.requests.cpu }}"
+                  memory: "{{ $container.resources.requests.memory }}"
+                limits:
+                  cpu: "{{ $container.resources.limits.cpu }}"
+                  memory: "{{ $container.resources.limits.memory }}"
+
+              {{- if ($container.probes | default dict).enable | default false }}
+              startupProbe:
+                httpGet:
+                  path: {{ $container.probes.path }}
+                  port: {{ $container.probes.port }}
+                failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
+                periodSeconds: 5
+                timeoutSeconds: 1
+                successThreshold: 1
+
+              livenessProbe:
+                httpGet:
+                  path: {{ $container.probes.path }}
+                  port: {{ $container.probes.port }}
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                timeoutSeconds: 1
+                successThreshold: 1
+                failureThreshold: 3
+
+              readinessProbe:
+                httpGet:
+                  path: {{ $container.probes.path }}
+                  port: {{ $container.probes.port }}
+                initialDelaySeconds: 5
+                periodSeconds: 5
+                timeoutSeconds: 1
+                successThreshold: 1
+                failureThreshold: 3
+              {{- end }}
+            {{- end }}
+
+          volumes:
+            {{- range $volume := .Values.volumes | default list }}
+            {{- if $volume.enable | default false }}
+            - name: {{ $volume.name }}
+              {{- $type := $volume.type }}
+              {{- if eq $type "configMap" }}
+              configMap:
+                name: {{ $volume.configMapName }}
+              {{- else if eq $type "nfs" }}
+              nfs:
+                server: {{ $volume.server }}
+                path: {{ $volume.path }}
+              {{- else if eq $type "secret" }}
+              secret:
+                secretName: {{ $volume.secretName }}
+              {{- else if eq $type "hostPath" }}
+              hostPath:
+                path: {{ $volume.path }}
+              {{- else if eq $type "persistentVolumeClaim" }}
+              persistentVolumeClaim:
+                claimName: {{ $volume.claimName }}
+              {{- end }}
+            {{- end }}
+            {{- end }}
+{{- end }}
