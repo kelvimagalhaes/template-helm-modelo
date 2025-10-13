@@ -59,7 +59,7 @@ spec:
               image: {{ $container.image.name }}:{{ $container.image.tag }}
               imagePullPolicy: Always
 
-              {{- with ($container.ports.containerPort | default nil) }}
+              {{- if and (hasKey $container "ports") ($container.ports.containerPort | default false) }}
               ports:
                 - containerPort: {{ . }}
               {{- end }}
