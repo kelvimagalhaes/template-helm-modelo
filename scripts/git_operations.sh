@@ -5,6 +5,7 @@ REPO_URL="$1"
 WORKDIR="$2"
 OPERATION="$3"
 COMMIT_MSG="${4:-'chore: update GitOps repo'}"
+MAX_RETRIES=3
 
 # -----------------------------------------
 # Funções auxiliares
@@ -15,11 +16,27 @@ error_exit() {
 }
 
 info() {
-  echo -e "\033[0;36m $1\033[0m"
+  echo -e "\033[0;36m   $1\033[0m"
 }
 
 success() {
-  echo -e "\033[0;32m $1\033[0m"
+  echo -e "\033[0;32m  $1\033[0m"
+}
+
+retry() {
+  local n=1
+  local delay=3
+  local cmd="$*"
+
+  until [ $n -gt $MAX_RETRIES ]; do
+    $cmd && return 0
+    info "Tentativa $n falhou. Retentando em $delay segundos..."
+    sleep $delay
+    n=$((n+1))
+    delay=$((delay * 2))
+  done
+
+  error_exit "Comando falhou após $MAX_RETRIES tentativas: $cmd"
 }
 
 # -----------------------------------------
@@ -44,7 +61,7 @@ git_pull() {
   CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
   info "Branch atual: $CURRENT_BRANCH"
 
-  git pull origin "$CURRENT_BRANCH" || error_exit "Falha ao realizar git pull"
+  retry git pull origin "$CURRENT_BRANCH"
   success "Pull realizado com sucesso."
 }
 
@@ -57,7 +74,7 @@ git_commit() {
   if git diff-index --quiet HEAD --; then
     info "Nenhuma mudança detectada. Nada para commitar."
   else
-    git commit -m "$COMMIT_MSG" || error_exit "Falha ao realizar commit"
+    retry git commit -m "$COMMIT_MSG"
     success "Commit realizado com sucesso."
   fi
 }
@@ -67,7 +84,7 @@ git_push() {
   cd "$WORKDIR" || error_exit "Diretório $WORKDIR não encontrado"
 
   CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
-  git push origin "$CURRENT_BRANCH" || error_exit "Falha ao realizar git push"
+  retry git push origin "$CURRENT_BRANCH"
   success "Push realizado com sucesso."
 }
 
