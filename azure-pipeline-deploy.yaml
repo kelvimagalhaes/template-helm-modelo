@@ -7,17 +7,17 @@ resources:
     - repository: template-helm-modelo       # Repositório Helm modelo reutilizável
       type: git
       name: Infra-PSG/template-helm-modelo
-      ref: refs/tags/3.0.1
-    - repository: template-helm-modelo-devops  # Repositório Helm modelo Area DevOps
-      type: git
-      name: DEVOPS/template-helm-modelo-devops
-      ref: refs/heads/master
-      workspaceRepo: true
+      ref: refs/tags/3.0.2
 
 #  pipelines:
 #  - pipeline: build                          # Pipeline de build que gera a imagem
 #    source: template-helm-modelo-build
 #    trigger: true
+
+variables:
+  - group: DEVOPS
+  - name: REPO_GITOPS
+    value: git@ssh.dev.azure.com:v3/dr34mt34m/DEVOPS/template-helm-modelo-devops
 
 # deploy hom template helm modelo
 stages:
@@ -29,20 +29,20 @@ stages:
     displayName: deploy template helm
     dependsOn: []
     variables:
-      - group: DEVOPS
       - group: TEMPLATE_HELM
       - name: AZURE_LIBRARY_NAME
         value: 'TEMPLATE_HELM'
-
+    environment: 'Time-TEMPLATE_HELM'
     pool:
       name: Docker-Farm-Build-Linux
       demands:
         - Agent.Name -equals PSGS0059
-    environment: 'Time-TEMPLATE_HELM'
     strategy:
       runOnce:
         deploy:
           steps:
+
+          ## 1. Checkout
           - checkout: self
             clean: true
             persistCredentials: true
@@ -53,37 +53,12 @@ stages:
             persistCredentials: true
             fetchDepth: 0
 
-          - checkout: template-helm-modelo-devops
-            path: template-helm-modelo-devops
-            clean: true
-            persistCredentials: true
-            fetchDepth: 0
-
-          - script: |
-              git reset --hard HEAD
-              git clean -fd
-
-              git fetch origin master
-              git checkout -B master origin/master
-
-              git pull origin master
-            workingDirectory: $(Pipeline.Workspace)/$(Build.Repository.Name)-devops
-            displayName: 'Limpar alterações locais e atualizar branch'
-
-          - task: CopyFiles@2
-            displayName: "copiar templates helm para repositório de devops"
-            inputs:
-              #SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
-              SourceFolder: '$(Build.SourcesDirectory)/template-helm-modelo/charts/templates'
-              Contents: '**'
-              TargetFolder: '$(Pipeline.Workspace)/template-helm-modelo-devops/charts/infra/templates'
-              OverWrite: true
-
+          ## 2. Obter variáveis da Library
           - task: ShellScript@2
-            displayName: "Obter variaveis de ambiente dinamicamente"
+            displayName: "Obter variáveis da Azure Library"
             inputs:
               #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
-              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
+              SourceFolder: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
               args: >
                 "$(AZURE_LIBRARY_NAME)"
                 "$(AZ_PERSONAL_TOKEN_AZURE_DEVOPS)"
@@ -91,44 +66,77 @@ stages:
                 $(System.TeamProject)
                 "10"
 
+          ## 3. Clonar repositório GitOps 
           - task: ShellScript@2
-            displayName: "substituir bloco de key envs no values.yaml"
+            displayName: "Clonar repositório GitOps"
+            inputs:
+              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/git_operations.sh'
+              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/git_operations.sh'
+              args: >
+                "$(REPO_GITOPS)"
+                "$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops"
+                "Clone"
+
+          ## 4. Copiar templates Helm
+          - task: CopyFiles@2
+            displayName: "copiar templates helm para repositório de devops"
+            inputs:
+              #SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
+              SourceFolder: '$(Build.SourcesDirectory)/template-helm-modelo/charts/templates'
+              Contents: '**'
+              TargetFolder: '$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts/templates'
+              OverWrite: true
+
+          ## 5. Copiar valuesRef.yaml original
+          - task: CopyFiles@2
+            displayName: "Copiar valuesRef.yaml original"
+            inputs:
+              SourceFolder: '$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts'
+              Contents: 'valuesRef.yaml'
+              TargetFolder: '$(Build.SourcesDirectory)'
+
+          ## 6. Substituir bloco de ENV vars
+          - task: ShellScript@2
+            displayName: "Substituir bloco de variáveis customizadas"
             inputs:
               #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               args: >
-                "$(AZURE_LIBRARY_NAME).vars"
-                "$(Pipeline.Workspace)/$(Build.Repository.Name)-devops/charts/infra/valuesRef.yaml"
+                "$(Pipeline.Workspace)/template-helm-modelo/scripts/$(AZURE_LIBRARY_NAME).vars"
+                "$(Build.SourcesDirectory)/valuesRef.yaml"
 
+          ## 7. Substituir variáveis com envsubst
           - task: Bash@3
-            displayName: "Substituir variáveis no values"
+            displayName: "Aplicar envsubst no values.yaml"
             inputs:
               targetType: 'inline'
               script: |
                 set -e
-                #export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
+                export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
 
-                TEMPLATE_FILE="$(Pipeline.Workspace)/$(Build.Repository.Name)-devops/charts/infra/valuesRef.yaml"
-                OUTPUT_FILE="$(Pipeline.Workspace)/$(Build.Repository.Name)-devops/charts/infra/values.yaml"
+                TEMPLATE_FILE="$(Build.SourcesDirectory)/valuesRef.yaml"
+                OUTPUT_FILE="$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts/values.yaml"
 
                 envsubst < "$TEMPLATE_FILE" > "$OUTPUT_FILE"
 
+          ## 8. Git push do novo values.yaml
           - task: ShellScript@2
-            displayName: "executar commit e push via script"
+            displayName: "Git commit e push para o GitOps"
             inputs:
-              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/git_commit_push.sh'
-              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/git_commit_push.sh'
+              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/git_operations.sh'
+              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/git_operations.sh'
               args: >
-                "$(Pipeline.Workspace)/$(Build.Repository.Name)-devops"
-                "charts/infra/templates charts/infra/values.yaml"
+                "$(REPO_GITOPS)"
+                "$(Build.SourcesDirectory)/$(AZURE_LIBRARY)-gitops"
+                "PullCommitPush"
                 "chore: update values.yaml, templates e application.yaml - build $(Build.BuildNumber)"
 
+          ## 9. Sincronizar com Argo CD
           - task: ShellScript@2
             displayName: "Sincronizar aplicação no Argo CD e validar status"
             continueOnError: true
             inputs:
-              #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/argocd_sync.sh'
-              scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/argocd_sync.sh'
+              scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/argocd_sync.sh'
               args: >
                 template-helm-modelo
                 --timeout 300
