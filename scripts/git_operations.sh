@@ -26,17 +26,17 @@ success() {
 retry() {
   local n=1
   local delay=3
-  local cmd=("$@")
+  local -a cmd=("$@")
 
   until [ $n -gt $MAX_RETRIES ]; do
-    $cmd && return 0
+    "${cmd[@]}" && return 0
     info "Tentativa $n falhou. Retentando em $delay segundos..."
     sleep $delay
     n=$((n+1))
     delay=$((delay * 2))
   done
 
-  error_exit "Comando falhou após $MAX_RETRIES tentativas: $cmd"
+  error_exit "Comando falhou após $MAX_RETRIES tentativas: ${cmd[*]}"
 }
 
 # -----------------------------------------
