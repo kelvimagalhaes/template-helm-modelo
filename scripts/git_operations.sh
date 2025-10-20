@@ -26,7 +26,7 @@ success() {
 retry() {
   local n=1
   local delay=3
-  local cmd="$*"
+  local cmd=("$@")
 
   until [ $n -gt $MAX_RETRIES ]; do
     $cmd && return 0
