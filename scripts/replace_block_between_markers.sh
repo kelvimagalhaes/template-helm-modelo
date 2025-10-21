@@ -1,17 +1,18 @@
 #!/bin/bash
 
 # Uso:
-# ./replace_block_between_markers.sh arquivo_conteudo arquivo_alvo
+# ./replace_block_between_markers.sh <arquivo_conteudo> <arquivo_alvo> [arquivo_saida]
 
 set -e
 
-if [[ $# -ne 2 ]]; then
-  echo "Uso: $0 <arquivo_alvo> <arquivo_conteudo>"
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+  echo "Uso: $0 <arquivo_conteudo> <arquivo_alvo> [arquivo_saida]"
   exit 1
 fi
 
 ARQUIVO_CONTEUDO="$1"
 ARQUIVO_ALVO="$2"
+ARQUIVO_SAIDA="${3:-$ARQUIVO_ALVO}"  # se não informado, sobrescreve o alvo
 
 # Verifica se os arquivos existem
 if [[ ! -f "$ARQUIVO_ALVO" ]]; then
@@ -24,11 +25,10 @@ if [[ ! -f "$ARQUIVO_CONTEUDO" ]]; then
   exit 3
 fi
 
-# Delimitadores
 INICIO="# Custom VARS"
 FIM="# Close Custom"
 
-# Usa awk para substituir o bloco entre os marcadores
+# Substitui bloco entre marcadores
 awk -v inicio="$INICIO" -v fim="$FIM" -v conteudo="$ARQUIVO_CONTEUDO" '
   BEGIN { dentro=0 }
   {
@@ -45,6 +45,6 @@ awk -v inicio="$INICIO" -v fim="$FIM" -v conteudo="$ARQUIVO_CONTEUDO" '
     }
     if (dentro == 0) print
   }
-' "$ARQUIVO_ALVO" > "${ARQUIVO_ALVO}.tmp" && mv "${ARQUIVO_ALVO}.tmp" "$ARQUIVO_ALVO"
+' "$ARQUIVO_ALVO" > "$ARQUIVO_SAIDA"
 
-echo "Conteúdo entre os marcadores substituído com sucesso em '$ARQUIVO_ALVO'."
+echo "Bloco substituído com sucesso em '$ARQUIVO_SAIDA'."

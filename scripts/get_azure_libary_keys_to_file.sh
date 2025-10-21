@@ -43,7 +43,8 @@ OUTPUT_FILE="${LIBRARY_NAME}.vars"
 # Extrai todas as chaves do JSON e escreve no formato KEY: ${KEY} com espaçamento
 echo "$JSON_VARS" | jq -r 'keys[]' | while read -r key; do
   echo "$(SPACING $SPACING)- key: ${key}" >> "$OUTPUT_FILE"
-  echo "$(SPACING $SPACING)  value: \"\${${key}}\"" >> "$OUTPUT_FILE"
+  echo "$(SPACING $SPACING)  value: '\${${key}}'" >> "$OUTPUT_FILE"
+
 done
 
 echo "Arquivo gerado : $OUTPUT_FILE"
