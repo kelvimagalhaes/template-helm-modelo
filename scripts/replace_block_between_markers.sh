@@ -12,9 +12,8 @@ fi
 
 ARQUIVO_CONTEUDO="$1"
 ARQUIVO_ALVO="$2"
-ARQUIVO_SAIDA="${3:-$ARQUIVO_ALVO}"  # se não informado, sobrescreve o alvo
+ARQUIVO_SAIDA="${3:-$ARQUIVO_ALVO}"  # padrão: sobrescreve o alvo
 
-# Verifica se os arquivos existem
 if [[ ! -f "$ARQUIVO_ALVO" ]]; then
   echo "Arquivo alvo '$ARQUIVO_ALVO' não encontrado."
   exit 2
@@ -28,7 +27,6 @@ fi
 INICIO="# Custom VARS"
 FIM="# Close Custom"
 
-# Substitui bloco entre marcadores
 awk -v inicio="$INICIO" -v fim="$FIM" -v conteudo="$ARQUIVO_CONTEUDO" '
   BEGIN { dentro=0 }
   {
@@ -45,6 +43,6 @@ awk -v inicio="$INICIO" -v fim="$FIM" -v conteudo="$ARQUIVO_CONTEUDO" '
     }
     if (dentro == 0) print
   }
-' "$ARQUIVO_ALVO" > "$ARQUIVO_SAIDA"
+' "$ARQUIVO_ALVO" > "$ARQUIVO_SAIDA.tmp" && mv "$ARQUIVO_SAIDA.tmp" "$ARQUIVO_SAIDA"
 
 echo "Bloco substituído com sucesso em '$ARQUIVO_SAIDA'."
