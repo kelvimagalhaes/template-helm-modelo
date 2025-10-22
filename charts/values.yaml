@@ -353,6 +353,12 @@ job:
   ttlSecondsAfterFinished: 3600           # Tempo para remover o job após finalização
   activeDeadlineSeconds: 600              # Tempo máximo permitido para execução
 
+  annotations:
+    enable: true                          # Ativa/desativa annotations no Job
+    list:                                 # Lista de annotations a aplicar
+      argocd.argoproj.io/hook: Sync
+      argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+
   containers:
     - name: nome-container
       image:
