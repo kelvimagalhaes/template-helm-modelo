@@ -279,14 +279,16 @@ pvs:
 
   pv:
     - name: nome-pv
-      storageClassName: hostpath
       storage: 1Gi
+      storageClassName: {nfs-hom-hostpath,nfs-hom-hostpath}
       accessMode: ReadWriteOnce
-      path: /mnt/data                # Caminho para volumes locais (hostPath)
-      reclaimPolicy: Retain          # Retain | Delete | Recycle
+
+      nfs:
+        server: {ip,dns}
+        path: /caminho
 
       labels:
-        app: nome-pv
+        app: nome-label
 
       claimRef:
         name: nome-pvc
@@ -302,10 +304,14 @@ pvcs:
     - name: nome-pvc
       accessMode: ReadWriteOnce
       storageSize: 1Gi
-      storageClassName: longhorn
+      storageClassName: {nfs-hom-hostpath,nfs-hom-hostpath}
 
       labels:
-        app: nome-pvc
+        app: nome-label
+
+      pvBind:
+        enable: false
+        volumeName: nome-pv
 
 ##################################################
 #          Valores para a secrets                #
@@ -354,8 +360,8 @@ job:
   activeDeadlineSeconds: 600              # Tempo máximo permitido para execução
 
   annotations:
-    enable: true                          # Ativa/desativa annotations no Job
-    list:                                 # Lista de annotations a aplicar
+    enable: false                          # Ativa/desativa annotations no Job
+    list:                                  # Lista de annotations a aplicar
       argocd.argoproj.io/hook: Sync
       argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 
@@ -381,6 +387,9 @@ job:
         env:
           - key: TZ
             value: America/Campo_Grande
+          # Custom VARS
+
+          # Close Custom
 
       envFrom:
         enable: false
