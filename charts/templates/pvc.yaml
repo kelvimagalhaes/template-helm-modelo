@@ -13,10 +13,13 @@ metadata:
     {{- end }}
 spec:
   accessModes:
-    - {{ .accessMode }}
+    - {{ .accessMode | default "ReadWriteMany" }}
   resources:
     requests:
-      storage: {{ .storageSize }}
-  storageClassName: {{ .storageClassName }}
+      storage: {{ .storageSize | default "1Gi" }}
+  storageClassName: {{ .storageClassName | default "" | quote }}
+  {{- if and .pvBind (eq .pvBind.enable true) }}
+  volumeName: {{ .pvBind.volumeName | quote }}
+  {{- end }}
 {{- end }}
 {{- end }}
