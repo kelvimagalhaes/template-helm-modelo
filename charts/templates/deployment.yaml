@@ -58,7 +58,25 @@ spec:
           image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
           ports:
+            {{- if kindIs "map" $container.ports }}
             - containerPort: {{ $container.ports.containerPort }}
+              {{- if $container.ports.protocol }}
+              protocol: {{ $container.ports.protocol }}
+              {{- end }}
+              {{- if $container.ports.name }}
+              name: {{ $container.ports.name }}
+              {{- end }}
+            {{- else if kindIs "slice" $container.ports }}
+            {{- range $port := $container.ports }}
+            - containerPort: {{ $port.containerPort }}
+              {{- if $port.protocol }}
+              protocol: {{ $port.protocol }}
+              {{- end }}
+              {{- if $port.name }}
+              name: {{ $port.name }}
+              {{- end }}
+            {{- end }}
+            {{- end }}
 
           {{- if $container.envs.enable | default false }}
           env:
@@ -69,7 +87,7 @@ spec:
           {{- end }}
 
           {{- if ($container.command | default dict).enable | default false }}
-          command: 
+          command:
             {{- toJson ($container.command.command | default list) | nindent 12 }}
           {{- end }}
 
@@ -153,5 +171,4 @@ spec:
           {{- end }}
         {{- end }}
         {{- end }}
-
 {{- end }}

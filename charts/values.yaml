@@ -14,7 +14,12 @@ deployment:
         tag: "${DEPLOYMENT_IMAGE_TAG}"
 
       ports:
-        containerPort: 80
+        - name: http
+          containerPort: 80
+          protocol: TCP
+        - name: metrics
+          containerPort: 9110
+          protocol: TCP
 
       resources:
         requests:
