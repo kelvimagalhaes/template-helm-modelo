@@ -14,12 +14,8 @@ deployment:
         tag: "${DEPLOYMENT_IMAGE_TAG}"
 
       ports:
-        - name: http
-          containerPort: 80
-          protocol: TCP
-        - name: metrics
-          containerPort: 9110
-          protocol: TCP
+        containerPort: 80
+
 
       resources:
         requests:
@@ -127,7 +123,12 @@ statefulset:
         tag: latest
 
       ports:
-        containerPort: 80
+        - name: amqp
+          containerPort: 5672
+          protocol: TCP
+        - name: http
+          containerPort: 15672
+          protocol: TCP
 
       resources:
         requests:
@@ -142,6 +143,10 @@ statefulset:
         env:
           - key: TZ
             value: America/Campo_Grande
+          # Custom VARS
+
+
+          # Close Custom
 
       command:
         enable: false
@@ -196,6 +201,11 @@ volumes:
     type: hostPath
     path: /host/data
 
+  - name: nome-volume
+    enable: true
+    type: persistentVolumeClaim
+    claimName: nome-pvc
+
 ##################################################
 #           Valores para o service               #
 ##################################################
@@ -222,6 +232,12 @@ services:
           protocol: TCP
           port: 80
           targetPort: 80
+
+        - name: nome-port
+          protocol: TCP
+          port: 80
+          targetPort: 80
+          nodePort: 30001
 
 ##################################################
 #            Valores para o HPA                  #

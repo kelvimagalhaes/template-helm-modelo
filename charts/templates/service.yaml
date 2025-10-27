@@ -1,6 +1,5 @@
-{{- if (.Values.services | default dict).enable | default false }}
 {{- range .Values.services.service }}
-{{- if .enabled | default true }}
+{{- $svc := . }}
 ---
 apiVersion: v1
 kind: Service
@@ -16,8 +15,8 @@ metadata:
 {{ toYaml . | nindent 4 }}
     {{- end }}
 spec:
-  type: {{ .type | default "ClusterIP" }}
-  {{- if .headless }}
+  type: {{ $svc.type | default "ClusterIP" }}
+  {{- if $svc.headless }}
   clusterIP: None
   {{- end }}
   selector:
@@ -31,7 +30,8 @@ spec:
       protocol: {{ .protocol | default "TCP" }}
       port: {{ .port }}
       targetPort: {{ .targetPort | default .port }}
+      {{- if and (eq $svc.type "NodePort") .nodePort }}
+      nodePort: {{ .nodePort }}
+      {{- end }}
     {{- end }}
-{{- end }}
-{{- end }}
 {{- end }}
