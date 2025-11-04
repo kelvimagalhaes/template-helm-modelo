@@ -233,11 +233,12 @@ services:
           port: 80
           targetPort: 80
 
-        - name: nome-port
-          protocol: TCP
-          port: 80
-          targetPort: 80
-          nodePort: 30001
+# Tipo NodePort
+#        - name: nome-port
+#          protocol: TCP
+#          port: 80
+#          targetPort: 80
+#          nodePort: 30001
 
 ##################################################
 #            Valores para o HPA                  #
