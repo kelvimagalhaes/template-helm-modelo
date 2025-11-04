@@ -1,6 +1,6 @@
-{{- if .Values.services.enable }}
-{{- if .Values.services.service.enabled | default false }}
+{{- if (.Values.services | default dict).enable | default false }}
 {{- range .Values.services.service }}
+{{- if .enabled | default true }}
 {{- $svc := . }}
 ---
 apiVersion: v1
