@@ -1,4 +1,4 @@
-{{- if (.Values.ingress | default dict).enable | default false }}
+{{- if .Values.ingress.enable }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -7,11 +7,20 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
-  {{- if (.Values.ingress | default dict).enable | default false }}
+  {{- with .Values.ingress.annotations }}
+  {{- if and .enable .list }}
   annotations:
-    {{- range .Values.ingress.annotations.list }}
-    {{ .key }}: "{{ .value }}"
+    {{- range .list }}
+    {{- $k := .key }}
+    {{- $v := printf "%v" .value }}
+    {{- if contains "\n" $v }}
+    {{ $k }}: |
+{{ $v | nindent 6 }}
+    {{- else }}
+    {{ $k }}: {{ $v | quote }}
     {{- end }}
+    {{- end }}
+  {{- end }}
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.ingressClassName | quote }}
