@@ -1,4 +1,4 @@
-{{- if .Values.ingress.enable }}
+{{- if (.Values.ingress | default dict).enable | default false }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
