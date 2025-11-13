@@ -4,7 +4,8 @@ LIBRARY_NAME=$1
 PERSONAL_TOKEN_AZURE_DEVOPS=$2
 AZ_ORGANIZATION=$3
 AZ_PROJECT=$4
-SPACING_INPUT="${5:-0}"
+OUTPUT_FILENAME_OVERRIDE="$5"
+SPACING_INPUT="${6:-0}"
 
 # Função para imprimir espaçamento
 SPACING() {
@@ -17,6 +18,7 @@ echo "  - Library Name(s): $LIBRARY_NAME"
 echo "  - Organization: $AZ_ORGANIZATION"
 echo "  - Project: $AZ_PROJECT"
 echo "  - Spacing: '$SPACING_INPUT'"
+echo "  - Output filename (optional): ${OUTPUT_FILENAME_OVERRIDE:-<auto>}"
 
 if [[ -z "$LIBRARY_NAME"  || -z "$PERSONAL_TOKEN_AZURE_DEVOPS" || -z "$AZ_ORGANIZATION" || -z "$AZ_PROJECT" ]]; then
     echo "Erro: Todos os parâmetros obrigatórios devem ser informados."
@@ -28,13 +30,17 @@ GREEN="\e[32m"
 BLUE="\e[34m"
 YELLOW="\e[33m"
 
-# Define arquivo de saída substituindo vírgulas por pontos
-LIB_NAME_SAFE="${LIBRARY_NAME//,/\.}"
-OUTPUT_FILE="${LIB_NAME_SAFE}.vars"
+# Define arquivo de saída usando apenas a primeira library ou nome customizado (se informado)
+IFS=',' read -ra LIBS <<< "$LIBRARY_NAME"
+FIRST_LIB_TRIMMED="${LIBS[0]//\ /}"
+if [[ -n "$OUTPUT_FILENAME_OVERRIDE" ]]; then
+  OUTPUT_FILE="$OUTPUT_FILENAME_OVERRIDE"
+else
+  OUTPUT_FILE="${FIRST_LIB_TRIMMED}.vars"
+fi
 : > "$OUTPUT_FILE"  # zera/garante criação do arquivo
 
 # Percorre todas as libraries (split por vírgula)
-IFS=',' read -ra LIBS <<< "$LIBRARY_NAME"
 for LIB in "${LIBS[@]}"; do
   LIB_TRIMMED="${LIB//\ /}" # remove espaços acidentais
   echo "🔎 Buscando Variable Group: $LIB_TRIMMED"
@@ -61,6 +67,9 @@ for LIB in "${LIBS[@]}"; do
     continue
   fi
 
+  # Comentário indicando a library atual
+  printf "# Library: %s\n" "$LIB_TRIMMED" >> "$OUTPUT_FILE"
+
   # Extrai todas as chaves do JSON e escreve no formato KEY: ${KEY} com espaçamento (sanitizando CR)
   echo "$JSON_VARS" | jq -r 'keys[]' | while IFS= read -r key; do
     key_clean=$(printf %s "$key" | tr -d '\r')
@@ -69,7 +78,8 @@ for LIB in "${LIBS[@]}"; do
       "$(SPACING $SPACING_INPUT)" "$key_clean" >> "$OUTPUT_FILE"
   done
 
-  # Removido espaçamento extra entre grupos para evitar linhas em branco indesejadas
+  # Linha em branco após o bloco da library
+  echo "" >> "$OUTPUT_FILE"
 
 done
 

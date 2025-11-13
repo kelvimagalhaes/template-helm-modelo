@@ -1,0 +1,10 @@
+# Library: TERRAFORM-INFRA-VARS-TESTE-HOM
+- key: FF
+  value: '${FF}'
+- key: dassad
+  value: '${dassad}'
+
+# Library: TERRAFORM-INFRA-VARS-TESTE-PRODd
+- key: PLACEHOLDER
+  value: '${PLACEHOLDER}'
+
