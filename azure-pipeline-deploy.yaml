@@ -7,7 +7,7 @@ resources:
     - repository: template-helm-modelo       # Repositório Helm modelo reutilizável
       type: git
       name: Infra-PSG/template-helm-modelo
-      ref: refs/tags/3.0.2
+      ref: refs/tags/3.0.3
 
 #  pipelines:
 #  - pipeline: build                          # Pipeline de build que gera a imagem
@@ -30,7 +30,7 @@ stages:
     dependsOn: []
     variables:
       - group: TEMPLATE_HELM
-      - name: AZURE_LIBRARY_NAME
+      - name: AZURE_LIBRARY_NAMES
         value: 'TEMPLATE_HELM'
     environment: 'Time-TEMPLATE_HELM'
     pool:
@@ -61,7 +61,7 @@ stages:
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/git_operations.sh'
               args: >
                 "$(REPO_GITOPS)"
-                "$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops"
+                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)"
                 "Clone"
 
           ## 3. Obter variáveis da Library
@@ -71,11 +71,12 @@ stages:
               #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/get_azure_libary_keys_to_file.sh'
               args: >
-                "$(AZURE_LIBRARY_NAME)"
+                "$(AZURE_LIBRARY_NAMES)"
                 "$(AZ_PERSONAL_TOKEN_AZURE_DEVOPS)"
                 "dr34mt34m"
                 $(System.TeamProject)
                 "10"
+                libary-keys-$(Build.BuildNumber).vars
 
           ## 4. Gerar values.yaml com bloco substituído
           - task: ShellScript@2
@@ -84,9 +85,9 @@ stages:
               #scriptPath: '$(Pipeline.Workspace)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               args: >
-                "$(Pipeline.Workspace)/template-helm-modelo/scripts/$(AZURE_LIBRARY_NAME).vars"
-                "$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts/valuesRef.yaml"
-                "$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts/values.yaml"
+                "$(Pipeline.Workspace)/template-helm-modelo/scripts/libary-keys-$(Build.BuildNumber).vars"
+                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/valuesRef.yaml"
+                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/values.yaml"
 
           ## 5. Aplicar envsubst no próprio values.yaml
           - task: Bash@3
@@ -96,7 +97,7 @@ stages:
               script: |
                 set -e
                 export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
-                FILE="$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts/values.yaml"
+                FILE="$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/values.yaml"
                 envsubst < "$FILE" > "$FILE.tmp" && mv "$FILE.tmp" "$FILE"
 
           ## 6. Copiar templates Helm
@@ -106,7 +107,7 @@ stages:
               #SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
               SourceFolder: '$(Build.SourcesDirectory)/template-helm-modelo/charts/templates'
               Contents: '**'
-              TargetFolder: '$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops/charts/templates'
+              TargetFolder: "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/templates"
               OverWrite: true
 
           ## 7. Git commit e push
@@ -117,7 +118,7 @@ stages:
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/git_operations.sh'
               args: >
                 "$(REPO_GITOPS)"
-                "$(Build.SourcesDirectory)/$(AZURE_LIBRARY_NAME)-gitops"
+                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)"
                 "PullCommitPush"
                 "chore: update values.yaml, templates e application.yaml - build $(Build.BuildNumber)"
 
