@@ -125,14 +125,20 @@ spec:
             successThreshold: 1
 
           livenessProbe:
+            {{- if and (hasKey $container.probes "liveness") (hasKey $container.probes.liveness "exec") ($container.probes.liveness.exec | default dict) }}
+            exec:
+              command:
+                {{- toYaml ($container.probes.liveness.exec.command | default list) | nindent 14 }}
+            {{- else }}
             httpGet:
               path: {{ $container.probes.path }}
               port: {{ $container.probes.port }}
-            initialDelaySeconds: 10
-            periodSeconds: 10
-            timeoutSeconds: 1
-            successThreshold: 1
-            failureThreshold: 3
+            {{- end }}
+            initialDelaySeconds: {{ $container.probes.liveness.initialDelaySeconds | default 10 }}
+            periodSeconds: {{ $container.probes.liveness.periodSeconds | default 10 }}
+            timeoutSeconds: {{ $container.probes.liveness.timeoutSeconds | default 1 }}
+            successThreshold: {{ $container.probes.liveness.successThreshold | default 1 }}
+            failureThreshold: {{ $container.probes.liveness.failureThreshold | default 3 }}
 
           readinessProbe:
             httpGet:
