@@ -1,4 +1,4 @@
-{{- if (.Values.configMaps | default dict).enable | default false }}
+{{- if (.Values.configMaps | default dict).enable }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -7,8 +7,8 @@ metadata:
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
 data:
-{{- range .Values.configMaps.items }}
-  {{ .name }}: |-
-{{ .value | indent 4 }}
+{{- range $path, $_ := .Files.Glob "files/*" }}
+  {{ base $path }}: |-
+{{ $.Files.Get $path | nindent 4 }}
 {{- end }}
 {{- end }}
