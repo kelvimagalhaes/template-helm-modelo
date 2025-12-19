@@ -63,6 +63,8 @@ stages:
                 "$(REPO_GITOPS)"
                 "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)"
                 "Clone"
+                "chore: update GitOps repo"
+                15
 
           ## 3. Obter variáveis da Library
           - task: ShellScript@2
@@ -121,6 +123,7 @@ stages:
                 "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)"
                 "PullCommitPush"
                 "chore: update values.yaml, templates e application.yaml - build $(Build.BuildNumber)"
+                15
 
           ## 8. Sincronizar com Argo CD
           - task: ShellScript@2
