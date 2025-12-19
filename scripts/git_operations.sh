@@ -5,7 +5,7 @@ REPO_URL="$1"
 WORKDIR="$2"
 OPERATION="$3"
 COMMIT_MSG="${4:-'chore: update GitOps repo'}"
-MAX_RETRIES=3
+MAX_RETRIES="${4:-'5'}"
 
 # -----------------------------------------
 # Funções auxiliares
