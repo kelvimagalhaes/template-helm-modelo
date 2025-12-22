@@ -6,6 +6,8 @@ metadata:
   name: {{ include "template-helm.fullname" . }}
   labels:
     {{- include "template-helm.labels" . | nindent 4 }}
+    app.kubernetes.io/environment: {{ .Values.global.ambiente | quote }}
+    app.kubernetes.io/namespace: {{ .Values.global.namespace | quote }}
 spec:
   replicas: {{ .Values.deployment.replicas | default 0 }}
   revisionHistoryLimit: 3
@@ -20,8 +22,9 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/environment: {{ .Values.global.ambiente | quote }}
+        app.kubernetes.io/namespace: {{ .Values.global.namespace | quote }}
     spec:
       {{- if (.Values.nodeSelector | default dict).enable | default false }}
       nodeSelector:
@@ -48,35 +51,27 @@ spec:
           {{- range $secret := .secrets | default list }}
           - name: {{ $secret.name }}
           {{- end }}
+          {{- end }}
         {{- end }}
-      {{- end }}
-      {{- end }}
+        {{- end }}
 
       containers:
         {{- range $container := .Values.deployment.containers | default list }}
         - name: {{ $container.name }}
           image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
-          ports:
-            {{- if kindIs "map" $container.ports }}
-            - containerPort: {{ $container.ports.containerPort }}
-              {{- if $container.ports.protocol }}
-              protocol: {{ $container.ports.protocol }}
-              {{- end }}
-              {{- if $container.ports.name }}
-              name: {{ $container.ports.name }}
-              {{- end }}
-            {{- else if kindIs "slice" $container.ports }}
-            {{- range $port := $container.ports }}
-            - containerPort: {{ $port.containerPort }}
-              {{- if $port.protocol }}
-              protocol: {{ $port.protocol }}
-              {{- end }}
-              {{- if $port.name }}
-              name: {{ $port.name }}
-              {{- end }}
-            {{- end }}
-            {{- end }}
+          {{- if $container.ports }}
+
+      ports:
+        {{- range $port := $container.ports | default list }}
+        - containerPort: {{ $port.containerPort }}
+          {{- if $port.protocol }}
+          protocol: {{ $port.protocol }}
+          {{- end }}
+          {{- if $port.name }}
+          name: {{ $port.name }}
+          {{- end }}
+        {{- end }}
 
           {{- if $container.envs.enable | default false }}
           env:
@@ -152,7 +147,6 @@ spec:
           {{- end }}
         {{- end }}
 
-      # volumes são independentes dos containers existirem
       volumes:
         {{- range $volume := .Values.volumes | default list }}
         {{- if $volume.enable | default false }}

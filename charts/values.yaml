@@ -1,3 +1,7 @@
+global:
+  ambiente: infra
+  namespace: infraestrutura
+
 # Sobrescrever o nome completo padrão do projeto (opcional)
 fullnameOverride: nome-projeto
 ##################################################
@@ -14,8 +18,12 @@ deployment:
         tag: "${DEPLOYMENT_IMAGE_TAG}"
 
       ports:
-        containerPort: 80
-
+        - name: http
+          containerPort: 80
+          protocol: TCP
+        - name: metrics
+          containerPort: 8080
+          protocol: TCP
 
       resources:
         requests:
@@ -105,104 +113,6 @@ volumes:
   # Volume PVC (persistentVolumeClaim existente)
   - name: nome-pvc
     enable: false
-    type: persistentVolumeClaim
-    claimName: nome-pvc
-
-##################################################
-#           Valores para o StatefulSet           #
-##################################################
-statefulset:
-  enable: false
-  replicas: 1
-  serviceName: template-helm-headless
-
-  containers:
-    - name: template-helm
-      image:
-        name: httpd
-        tag: latest
-
-      ports:
-        - name: amqp
-          containerPort: 5672
-          protocol: TCP
-        - name: http
-          containerPort: 15672
-          protocol: TCP
-
-      resources:
-        requests:
-          cpu: "200m"
-          memory: "256Mi"
-        limits:
-          cpu: "500m"
-          memory: "512Mi"
-
-      envs:
-        enable: false
-        env:
-          - key: TZ
-            value: America/Campo_Grande
-          # Custom VARS
-
-
-          # Close Custom
-
-      command:
-        enable: false
-        command: ["/start.sh"]
-
-      volumeMounts:
-        enable: false
-        volumes:
-          - name: nome-volumemounts
-            mountPath: /mnt/data
-            readOnly: false
-
-      imagePullSecrets:
-        enable: false
-        secrets:
-          - name: registry-inovvati
-
-      probes:
-        enable: false
-        path: /
-        port: 80
-        startupFailureThreshold: 10
-
-  # PVCs via volumeClaimTemplates
-  volumeClaims:
-    - name: data
-      enable: false
-      storageClassName: longhorn
-      accessModes: ["ReadWriteOnce"]
-      storage: 1Gi
-
-# volumes comuns ficam na raiz
-volumes:
-  - name: config-volume
-    enable: false
-    type: configMap
-    configMapName: nome-configmap
-
-  - name: nfs-volume
-    enable: false
-    type: nfs
-    server: nfs.inovvati.corp
-    path: /path
-
-  - name: secret-volume
-    enable: false
-    type: secret
-    secretName: my-secret
-
-  - name: local-volume
-    enable: false
-    type: hostPath
-    path: /host/data
-
-  - name: nome-volume
-    enable: true
     type: persistentVolumeClaim
     claimName: nome-pvc
 
@@ -359,17 +269,118 @@ configMaps:
   enable: false
   name: nome-configmap
 
-  items:
-    - name: nome-arquivo.conf
-      value: |
-        # Configuracao em texto
-        linha1=valor1
-        linha2=valor2
+  inline:
+    enable: false
+    items:
+      - name: nome-arquivo.conf
+        value: |
+          app.name=meu-app
+          app.env=prod
 
-    - name: nome-arquivo2.conf
-      value: |
-        # Outro arquivo de configuracao
-        chave=true
+  files:
+    enable: false
+    paths:
+      - files/*
+      - */files/*
+      - */*/files/*
+
+##################################################
+#           Valores para o StatefulSet           #
+##################################################
+statefulset:
+  enable: false
+  replicas: 1
+  serviceName: template-helm-headless
+
+  containers:
+    - name: template-helm
+      image:
+        name: httpd
+        tag: latest
+
+      ports:
+        - name: amqp
+          containerPort: 5672
+          protocol: TCP
+        - name: http
+          containerPort: 15672
+          protocol: TCP
+
+      resources:
+        requests:
+          cpu: "200m"
+          memory: "256Mi"
+        limits:
+          cpu: "500m"
+          memory: "512Mi"
+
+      envs:
+        enable: false
+        env:
+          - key: TZ
+            value: America/Campo_Grande
+          # Custom VARS
+
+
+          # Close Custom
+
+      command:
+        enable: false
+        command: ["/start.sh"]
+
+      volumeMounts:
+        enable: false
+        volumes:
+          - name: nome-volumemounts
+            mountPath: /mnt/data
+            readOnly: false
+
+      imagePullSecrets:
+        enable: false
+        secrets:
+          - name: registry-inovvati
+
+      probes:
+        enable: false
+        path: /
+        port: 80
+        startupFailureThreshold: 10
+
+  # PVCs via volumeClaimTemplates
+  volumeClaims:
+    - name: data
+      enable: false
+      storageClassName: longhorn
+      accessModes: ["ReadWriteOnce"]
+      storage: 1Gi
+
+# volumes comuns ficam na raiz
+volumes:
+  - name: config-volume
+    enable: false
+    type: configMap
+    configMapName: nome-configmap
+
+  - name: nfs-volume
+    enable: false
+    type: nfs
+    server: nfs.inovvati.corp
+    path: /path
+
+  - name: secret-volume
+    enable: false
+    type: secret
+    secretName: my-secret
+
+  - name: local-volume
+    enable: false
+    type: hostPath
+    path: /host/data
+
+  - name: nome-volume
+    enable: true
+    type: persistentVolumeClaim
+    claimName: nome-pvc
 
 ##################################################
 #           Valores para o job                  #
