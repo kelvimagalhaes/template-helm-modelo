@@ -86,8 +86,8 @@ stages:
               scriptPath: '$(Build.SourcesDirectory)/template-helm-modelo/scripts/replace_block_between_markers.sh'
               args: >
                 "$(Pipeline.Workspace)/template-helm-modelo/scripts/libary-keys-$(Build.BuildNumber).vars"
-                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infraestrutura/valuesRef.yaml"
-                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infraestrutura/values.yaml"
+                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infra/valuesRef.yaml"
+                "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infra/values.yaml"
 
           ## 5. Aplicar envsubst no próprio values.yaml
           - task: Bash@3
@@ -97,7 +97,7 @@ stages:
               script: |
                 set -e
                 export DEPLOYMENT_IMAGE_TAG=$(resources.pipeline.build.runName)
-                FILE="$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infraestrutura/values.yaml"
+                FILE="$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infra/values.yaml"
                 envsubst < "$FILE" > "$FILE.tmp" && mv "$FILE.tmp" "$FILE"
 
           ## 6. Copiar templates Helm
@@ -107,7 +107,7 @@ stages:
               #SourceFolder: '$(Pipeline.Workspace)/template-helm-modelo/charts/templates'
               SourceFolder: '$(Build.SourcesDirectory)/template-helm-modelo/charts/templates'
               Contents: '**'
-              TargetFolder: "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infraestrutura/templates"
+              TargetFolder: "$(Build.SourcesDirectory)/$(Build.Repository.Name)/repo-gitops-$(Build.BuildNumber)/charts/infra/templates"
               OverWrite: true
 
           ## 7. Git commit e push
