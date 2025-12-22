@@ -19,6 +19,7 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name (.Chart.Version | replace "+" "_") 
 {{- end }}
 
 {{- define "template-helm.selectorLabels" -}}
+app: {{ include "template-helm.selectorApp" . }}
 app.kubernetes.io/name: {{ .Values.global.projeto | default .Chart.Name }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
