@@ -33,10 +33,8 @@ stages:
       - name: AZURE_LIBRARY_NAMES
         value: 'TEMPLATE_HELM'
     environment: 'Time-TEMPLATE_HELM'
-    pool:
-      name: Docker-Farm-Build-Linux
-      demands:
-        - Agent.Name -equals PSGS0059
+    pool: Docker-Farm-Build-Linux
+
     strategy:
       runOnce:
         deploy:
