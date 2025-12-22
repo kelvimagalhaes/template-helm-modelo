@@ -7,35 +7,31 @@ spec:
   generators:
     - list:
         elements:
-          # ambiente infra
-          - name: template-helm-modelo-backend-dev
+          - name: template-helm-modelo
             path: charts/infra
             namespace: infraestrutura
-
-          # ambiente hom
-#          - name: template-helm-modelo-frontend-hom
-#            path: charts/hom
-#            namespace: homologacao
+            projeto: template-helm-modelo
+            ambiente: infra
 
   template:
     metadata:
-      name: '{{name}}'
+      name: '{{projeto}}-{{ambiente}}'
       labels:
-        projeto: '{{values.projeto}}'
-        ambiente: '{{values.ambiente}}'
-        namespace: '{{values.namespace}}'
+        projeto: '{{projeto}}'
+        ambiente: '{{ambiente}}'
+
     spec:
       project: inovvati
       source:
         repoURL: https://dev.azure.com/dr34mt34m/DEVOPS/_git/template-helm-modelo-devops
         targetRevision: HEAD
-        path: '{{values.path}}'
+        path: '{{path}}'
         helm:
           valueFiles:
             - values.yaml
       destination:
         server: https://kubernetes.default.svc
-        namespace: '{{values.namespace}}'
+        namespace: '{{namespace}}'
       syncPolicy:
         automated:
           selfHeal: true

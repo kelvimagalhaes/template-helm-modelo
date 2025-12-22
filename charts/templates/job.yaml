@@ -5,17 +5,7 @@ kind: Job
 metadata:
   name: {{ include "template-helm.fullname" . }}-job
   labels:
-    {{- include "template-helm.labels" . | nindent 4 }}
-
-  {{- with (.Values.job.annotations | default dict) }}
-  {{- if .enable }}
-  annotations:
-    {{- range $key, $value := (.list | default dict) }}
-    {{ $key }}: {{ $value | quote }}
-    {{- end }}
-  {{- end }}
-  {{- end }}
-
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
 spec:
   backoffLimit: {{ .Values.job.backoffLimit | default 3 }}
   ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished | default 3600 }}
@@ -23,16 +13,18 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
       restartPolicy: {{ .Values.job.restartPolicy | default "Never" }}
-      {{- $firstContainer := (index (.Values.job.containers | default list) 0) }}
+
+      {{- if (gt (len (.Values.job.containers | default list)) 0) }}
+      {{- $firstContainer := index .Values.job.containers 0 }}
       {{- with ($firstContainer.imagePullSecrets | default dict) }}
-      {{- if (.enable | default false) }}
+        {{- if (.enable | default false) }}
       imagePullSecrets:
-        {{- range .secrets | default list }}
-        - name: {{ .name }}
+          {{- range .secrets | default list }}
+          - name: {{ .name }}
+          {{- end }}
         {{- end }}
       {{- end }}
       {{- end }}
@@ -110,11 +102,50 @@ spec:
             limits:
               cpu: "{{ $container.resources.limits.cpu }}"
               memory: "{{ $container.resources.limits.memory }}"
+
+          {{- if ($container.probes | default dict).enable | default false }}
+          startupProbe:
+            httpGet:
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            failureThreshold: {{ $container.probes.startupFailureThreshold | default 10 }}
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+
+          livenessProbe:
+            httpGet:
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+
+          readinessProbe:
+            httpGet:
+              path: {{ $container.probes.path }}
+              port: {{ $container.probes.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 1
+            successThreshold: 1
+            failureThreshold: 3
+          {{- end }}
+
         {{- end }}
 
-      {{- if (.Values.volumes | default list) }}
+      {{- /* volumes só se houver pelo menos 1 enable:true */}}
+      {{- $hasJobVolumes := false }}
+      {{- range $volume := .Values.volumes | default list }}
+        {{- if $volume.enable | default false }}
+          {{- $hasJobVolumes = true }}
+        {{- end }}
+      {{- end }}
+      {{- if $hasJobVolumes }}
       volumes:
-        {{- range $volume := .Values.volumes }}
+        {{- range $volume := .Values.volumes | default list }}
         {{- if $volume.enable | default false }}
         - name: {{ $volume.name }}
           {{- $type := $volume.type }}

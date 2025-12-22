@@ -4,23 +4,13 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "template-helm.fullname" . }}-ingress
-  namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "template-helm.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
-  {{- if and .enable .list }}
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
+  {{- if and .Values.ingress.annotations (.Values.ingress.annotations.enable | default false) }}
   annotations:
-    {{- range .list }}
-    {{- $k := .key }}
-    {{- $v := printf "%v" .value }}
-    {{- if contains "\n" $v }}
-    {{ $k }}: |
-{{ $v | nindent 6 }}
-    {{- else }}
-    {{ $k }}: {{ $v | quote }}
+    {{- range .Values.ingress.annotations.list }}
+    {{ .key }}: {{ .value | quote }}
     {{- end }}
-    {{- end }}
-  {{- end }}
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.ingressClassName | quote }}
@@ -34,7 +24,7 @@ spec:
             pathType: {{ .pathType | default "Prefix" }}
             backend:
               service:
-                name: {{ .service.name }}
+                name: {{ include "template-helm.fullname" $ }}-service
                 port:
                   number: {{ .service.port }}
           {{- end }}

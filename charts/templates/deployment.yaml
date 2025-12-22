@@ -5,7 +5,7 @@ kind: Deployment
 metadata:
   name: {{ include "template-helm.fullname" . }}
   labels:
-    {{- include "template-helm.labels" . | nindent 4 }}
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
     app.kubernetes.io/environment: {{ .Values.global.ambiente | quote }}
     app.kubernetes.io/namespace: {{ .Values.global.namespace | quote }}
 spec:
@@ -26,14 +26,15 @@ spec:
         app.kubernetes.io/environment: {{ .Values.global.ambiente | quote }}
         app.kubernetes.io/namespace: {{ .Values.global.namespace | quote }}
     spec:
-      {{- if (.Values.nodeSelector | default dict).enable | default false }}
+
+      {{- if and (.Values.nodeSelector) (.Values.nodeSelector.enable | default false) }}
       nodeSelector:
         {{- range $key, $val := (.Values.nodeSelector.labels | default dict) }}
         {{ $key }}: {{ $val | quote }}
         {{- end }}
       {{- end }}
 
-      {{- if (.Values.tolerations | default dict).enable | default false }}
+      {{- if and (.Values.tolerations) (.Values.tolerations.enable | default false) }}
       tolerations:
         {{- range .Values.tolerations.tolerations | default list }}
         - key: "{{ .key }}"
@@ -43,37 +44,27 @@ spec:
         {{- end }}
       {{- end }}
 
-      {{- if (gt (len .Values.deployment.containers) 0) }}
-      {{- $firstContainer := index .Values.deployment.containers 0 }}
-      {{- with $firstContainer.imagePullSecrets }}
-        {{- if and (.enable | default false) (.secrets | default list) }}
-      imagePullSecrets:
-          {{- range $secret := .secrets | default list }}
-          - name: {{ $secret.name }}
-          {{- end }}
-          {{- end }}
-        {{- end }}
-        {{- end }}
-
+      {{- if gt (len .Values.deployment.containers) 0 }}
       containers:
-        {{- range $container := .Values.deployment.containers | default list }}
+        {{- range $container := .Values.deployment.containers }}
         - name: {{ $container.name }}
           image: {{ $container.image.name }}:{{ $container.image.tag }}
-          imagePullPolicy: Always
+          imagePullPolicy: {{ $container.image.pullPolicy | default "IfNotPresent" }}
+
           {{- if $container.ports }}
-
-      ports:
-        {{- range $port := $container.ports | default list }}
-        - containerPort: {{ $port.containerPort }}
-          {{- if $port.protocol }}
-          protocol: {{ $port.protocol }}
+          ports:
+            {{- range $port := $container.ports }}
+            - containerPort: {{ $port.containerPort }}
+              {{- if $port.protocol }}
+              protocol: {{ $port.protocol }}
+              {{- end }}
+              {{- if $port.name }}
+              name: {{ $port.name }}
+              {{- end }}
+            {{- end }}
           {{- end }}
-          {{- if $port.name }}
-          name: {{ $port.name }}
-          {{- end }}
-        {{- end }}
 
-          {{- if $container.envs.enable | default false }}
+          {{- if and $container.envs ($container.envs.enable | default false) }}
           env:
             {{- range $env := $container.envs.env | default list }}
             - name: {{ $env.key }}
@@ -81,12 +72,12 @@ spec:
             {{- end }}
           {{- end }}
 
-          {{- if ($container.command | default dict).enable | default false }}
+          {{- if and $container.command ($container.command.enable | default false) }}
           command:
             {{- toJson ($container.command.command | default list) | nindent 12 }}
           {{- end }}
 
-          {{- if and (hasKey $container "volumeMounts") ($container.volumeMounts.enable | default false) }}
+          {{- if and $container.volumeMounts ($container.volumeMounts.enable | default false) }}
           volumeMounts:
             {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
             - name: {{ $volumeMount.name }}
@@ -109,7 +100,7 @@ spec:
               cpu: "{{ $container.resources.limits.cpu }}"
               memory: "{{ $container.resources.limits.memory }}"
 
-          {{- if $container.probes.enable | default false }}
+          {{- if and $container.probes ($container.probes.enable | default false) }}
           startupProbe:
             httpGet:
               path: {{ $container.probes.path }}
@@ -145,8 +136,21 @@ spec:
             successThreshold: 1
             failureThreshold: 3
           {{- end }}
-        {{- end }}
 
+        {{- end }}
+      {{- end }}
+
+      {{- if gt (len .Values.deployment.containers) 0 }}
+      imagePullSecrets:
+        {{- $container := index .Values.deployment.containers 0 }}
+        {{- if and $container.imagePullSecrets ($container.imagePullSecrets.enable | default false) }}
+          {{- range $secret := $container.imagePullSecrets.secrets }}
+        - name: {{ $secret.name }}
+          {{- end }}
+        {{- end }}
+      {{- end }}
+
+      {{- if .Values.volumes }}
       volumes:
         {{- range $volume := .Values.volumes | default list }}
         {{- if $volume.enable | default false }}
@@ -171,4 +175,5 @@ spec:
           {{- end }}
         {{- end }}
         {{- end }}
+      {{- end }}
 {{- end }}

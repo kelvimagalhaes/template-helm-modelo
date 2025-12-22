@@ -129,9 +129,6 @@ services:
       type: ClusterIP       # ClusterIP | NodePort | LoadBalancer
       headless: false         # Define clusterIP: None
 
-      selector:
-        app: template-helm
-
       labels:
         tier: backend
 
@@ -199,7 +196,6 @@ ingress:
         - path: /caminho1
           pathType: Prefix
           service:
-            name: template-helm
             port: 80
 
 

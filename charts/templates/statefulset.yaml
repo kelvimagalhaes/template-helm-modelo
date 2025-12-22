@@ -1,22 +1,20 @@
-{{- if ((.Values.statefulset | default dict).enable | default false) }}
+{{- if (.Values.statefulset | default dict).enable | default false }}
 ---
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ include "template-helm.fullname" . }}-statefulset
   labels:
-    {{- include "template-helm.labels" . | nindent 4 }}
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
 spec:
   serviceName: {{ include "template-helm.fullname" . }}-headless
-  {{- $ss := (.Values.statefulset | default dict) -}}
-  replicas: {{ if hasKey .Values.statefulset "replicas" }}{{ .Values.statefulset.replicas }}{{ else }}0{{ end }}
+  replicas: {{ .Values.statefulset.replicas | default 1 }}
   selector:
     matchLabels:
       {{- include "template-helm.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       labels:
-        app: {{ include "template-helm.selectorApp" . }}
         {{- include "template-helm.selectorLabels" . | nindent 8 }}
     spec:
       {{- if (.Values.nodeSelector | default dict).enable | default false }}
@@ -54,17 +52,9 @@ spec:
           image: {{ $container.image.name }}:{{ $container.image.tag }}
           imagePullPolicy: Always
 
+          {{- if $container.ports }}
           ports:
-            {{- if kindIs "map" $container.ports }}
-            - containerPort: {{ $container.ports.containerPort }}
-              {{- if $container.ports.protocol }}
-              protocol: {{ $container.ports.protocol }}
-              {{- end }}
-              {{- if $container.ports.name }}
-              name: {{ $container.ports.name }}
-              {{- end }}
-            {{- else if kindIs "slice" $container.ports }}
-              {{- range $port := $container.ports }}
+            {{- range $port := $container.ports }}
             - containerPort: {{ $port.containerPort }}
               {{- if $port.protocol }}
               protocol: {{ $port.protocol }}
@@ -72,8 +62,8 @@ spec:
               {{- if $port.name }}
               name: {{ $port.name }}
               {{- end }}
-              {{- end }}
             {{- end }}
+          {{- end }}
 
           {{- if ($container.envs | default dict).enable | default false }}
           env:
@@ -84,7 +74,7 @@ spec:
           {{- end }}
 
           {{- if ($container.command | default dict).enable | default false }}
-          command:
+          command: 
             {{- toJson ($container.command.command | default list) | nindent 12 }}
           {{- end }}
 
@@ -93,12 +83,6 @@ spec:
             {{- range $volumeMount := $container.volumeMounts.volumes | default list }}
             - name: {{ $volumeMount.name }}
               mountPath: {{ $volumeMount.mountPath }}
-              {{- if $volumeMount.subPath }}
-              subPath: {{ $volumeMount.subPath }}
-              {{- end }}
-              {{- if $volumeMount.subPathExpr }}
-              subPathExpr: {{ $volumeMount.subPathExpr | quote }}
-              {{- end }}
               readOnly: {{ $volumeMount.readOnly | default false }}
             {{- end }}
           {{- end }}
@@ -143,9 +127,17 @@ spec:
           {{- end }}
         {{- end }}
 
+      {{- /* volumes não-PVC, só se tiver enable:true */}}
+      {{- $hasStsVolumes := false }}
+      {{- range $volume := .Values.volumes | default list }}
+        {{- if and ($volume.enable | default false) (ne $volume.type "persistentVolumeClaim") }}
+          {{- $hasStsVolumes = true }}
+        {{- end }}
+      {{- end }}
+      {{- if $hasStsVolumes }}
       volumes:
         {{- range $volume := .Values.volumes | default list }}
-        {{- if $volume.enable }}
+        {{- if and ($volume.enable | default false) (ne $volume.type "persistentVolumeClaim") }}
         - name: {{ $volume.name }}
           {{- $type := $volume.type }}
           {{- if eq $type "configMap" }}
@@ -161,27 +153,37 @@ spec:
           {{- else if eq $type "hostPath" }}
           hostPath:
             path: {{ $volume.path }}
-          {{- else if and (eq $type "persistentVolumeClaim") ($volume.claimName) }}
-          persistentVolumeClaim:
-            claimName: {{ $volume.claimName }}
           {{- end }}
         {{- end }}
         {{- end }}
+      {{- end }}
 
+  {{- /* PVCs via statefulset.volumeClaims */}}
+  {{- $hasVCT := false }}
+  {{- range $volume := .Values.statefulset.volumeClaims | default list }}
+    {{- if $volume.enable | default false }}
+      {{- $hasVCT = true }}
+    {{- end }}
+  {{- end }}
+  {{- if $hasVCT }}
   volumeClaimTemplates:
-    {{- range $volume := .Values.volumes | default list }}
-    {{- if and (eq $volume.type "persistentVolumeClaim") ($volume.enable | default false) (not $volume.claimName) }}
+    {{- range $volume := .Values.statefulset.volumeClaims | default list }}
+    {{- if $volume.enable | default false }}
     - metadata:
         name: {{ $volume.name }}
         labels:
-          {{- include "template-helm.labels" $ | nindent 10 }}
+          {{- include "template-helm.commonLabels" $ | nindent 10 }}
       spec:
-        accessModes: [ "{{ $volume.accessMode | default "ReadWriteOnce" }}" ]
-        storageClassName: "{{ $volume.storageClassName | default "standard" }}"
+        accessModes:
+          {{- range $volume.accessModes | default (list "ReadWriteOnce") }}
+          - {{ . | quote }}
+          {{- end }}
+        storageClassName: {{ $volume.storageClassName | default "standard" | quote }}
         resources:
           requests:
-            storage: "{{ $volume.storage | default "1Gi" }}"
+            storage: {{ $volume.storage | default "1Gi" | quote }}
     {{- end }}
     {{- end }}
+  {{- end }}
 
 {{- end }}
