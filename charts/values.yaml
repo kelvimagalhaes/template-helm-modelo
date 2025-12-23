@@ -200,6 +200,7 @@ ingress:
         - path: /caminho1
           pathType: Prefix
           service:
+            name: talisman-hom-service
             port: 80
 
 
