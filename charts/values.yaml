@@ -12,7 +12,7 @@ deployment:
   replicas: 1    # Número de réplicas do pod
 
   containers:
-    - name: template-helm
+    - name: nome-projeto
       image:
         name: httpd
         tag: "${DEPLOYMENT_IMAGE_TAG}"
@@ -200,7 +200,7 @@ ingress:
         - path: /caminho1
           pathType: Prefix
           service:
-            name: talisman-hom-service
+            name: nome-projeto-service
             port: 80
 
 
