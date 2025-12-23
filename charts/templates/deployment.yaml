@@ -72,6 +72,14 @@ spec:
             {{- end }}
           {{- end }}
 
+          {{- if and $container.envFrom ($container.envFrom.enable | default false) }}
+          envFrom:
+            {{- range $container.envFrom.secrets | default list }}
+            - secretRef:
+                name: {{ .name }}
+            {{- end }}
+          {{- end }}
+
           {{- if and $container.command ($container.command.enable | default false) }}
           command:
             {{- toJson ($container.command.command | default list) | nindent 12 }}

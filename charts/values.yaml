@@ -2,8 +2,8 @@ global:
   ambiente: infra
   namespace: infraestrutura
 
-# Sobrescrever o nome completo padrão do projeto (opcional)
 fullnameOverride: nome-projeto
+
 ##################################################
 #           Valores para o Deployment            #
 ##################################################
@@ -43,6 +43,14 @@ deployment:
           # Custom VARS
 
           # Close Custom
+
+      envFrom:
+        enable: false
+        sources:
+          # Lista de secrets para importar todas as keys como env
+          secrets:
+            - name: nome-projeto-secret
+
 
       # Sobrescrever comando padrão (opcional)
       command:
