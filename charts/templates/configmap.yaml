@@ -1,9 +1,10 @@
 {{- $cfg := .Values.configMaps | default dict }}
 {{- if $cfg.enable }}
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ include "template-helm.fullname" . }}-configmap
+  name: {{ printf "%s-%s" (include "template-helm.fullname" .) (.Values.configMaps.name | default "configmap") }}
   labels:
     {{- include "template-helm.commonLabels" . | nindent 4 }}
 data:

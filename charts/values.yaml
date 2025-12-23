@@ -268,7 +268,8 @@ secrets:
 ##################################################
 configMaps:
   enable: false
-
+  name: configmap
+  
   sources:
     inline:
       enable: false
