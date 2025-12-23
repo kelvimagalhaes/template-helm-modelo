@@ -16,7 +16,7 @@ deployment:
       image:
         name: httpd
         tag: "${DEPLOYMENT_IMAGE_TAG}"
-        pullPolicy: IfNotPresent
+        pullPolicy: IfNotPresent # Always | IfNotPresent | Never
 
       ports:
         - name: http
