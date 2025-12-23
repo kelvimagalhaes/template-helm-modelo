@@ -16,6 +16,7 @@ deployment:
       image:
         name: httpd
         tag: "${DEPLOYMENT_IMAGE_TAG}"
+        pullPolicy: IfNotPresent
 
       ports:
         - name: http
@@ -67,7 +68,13 @@ deployment:
         enable: false
         path: /
         port: 80
-        startupFailureThreshold: 10  # tolerância para app subir
+        startupFailureThreshold: 10
+        liveness:
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 1
+          successThreshold: 1
+          failureThreshold: 3
 
 # Seletor de Nodes (opcional, filtrar nós específicos)
 nodeSelector:
@@ -128,9 +135,6 @@ services:
 
       type: ClusterIP       # ClusterIP | NodePort | LoadBalancer
       headless: false         # Define clusterIP: None
-
-      labels:
-        tier: backend
 
       annotations: {}
 
