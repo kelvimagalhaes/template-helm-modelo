@@ -267,22 +267,28 @@ secrets:
 ##################################################
 configMaps:
   enable: false
-  name: nome-configmap
 
-  inline:
-    enable: false
-    items:
-      - name: nome-arquivo.conf
-        value: |
-          app.name=meu-app
-          app.env=prod
+  sources:
+    inline:
+      enable: false
+      items:
+        - name: arquivo.conf
+          value: |
+            app.name=MeuApp
+            app.env=prod
 
-  files:
-    enable: false
-    paths:
-      - files/*
-      - */files/*
-      - */*/files/*
+        - name: arquivo2.coonf
+          value: |
+            app.name=MeuApp
+            app.env=prod
+
+    files:
+      enable: false
+
+      paths:
+        - "files/*"
+        - "*/files/*"
+        - "*/*/files/*"
 
 ##################################################
 #           Valores para o StatefulSet           #
