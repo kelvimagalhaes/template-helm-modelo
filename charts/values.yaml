@@ -46,10 +46,8 @@ deployment:
 
       envFrom:
         enable: false
-        sources:
-          # Lista de secrets para importar todas as keys como env
-          secrets:
-            - name: nome-projeto-secret
+        secrets:
+          - name: nome-secrets
 
 
       # Sobrescrever comando padrão (opcional)
