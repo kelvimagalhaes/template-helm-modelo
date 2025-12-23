@@ -3,9 +3,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ default (include "template-helm.fullname" .) $cfg.nameOverride }}-configmap
+  name: {{ include "template-helm.fullname" . }}-configmap
   labels:
-    {{- include "template-helm.labels" . | nindent 4 }}
+    {{- include "template-helm.commonLabels" . | nindent 4 }}
 data:
 {{- if and $cfg.sources.inline $cfg.sources.inline.enable }}
 {{- range $cfg.sources.inline.items }}
